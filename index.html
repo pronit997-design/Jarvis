@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1022"><meta name="color-scheme" content="dark"><title>Jarvis</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+:root{--bg:#0a1022;--panel:#111c32;--line:#263450;--muted:#9eacc3;--text:#edf4ff;--mint:#6ef0cb;--sky:#8ab7ff;--purple:#c9abff;--bad:#ffc1b8;--radius:21px;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse 550px 470px at 95% -5%,#23315b 0%,transparent 70%),var(--bg);font:15px/1.55 system-ui,sans-serif;color:var(--text);min-height:100vh}button,input,textarea,select{font:inherit}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--mint);outline-offset:3px}button{cursor:pointer}a{color:var(--sky);text-underline-offset:3px}p{margin:0 0 .7em}h1,h2,h3{line-height:1.12;margin:0}h2{font-size:1.25rem}h3{font-size:1.05rem}.wrap{max-width:1080px;margin:auto;padding:0 22px 48px}header{display:flex;justify-content:space-between;align-items:center;min-height:72px;border-bottom:1px solid var(--line);gap:12px;margin-bottom:24px}.brand{display:flex;gap:11px;align-items:center;font-weight:750;letter-spacing:.025em}.brand-mark{width:33px;height:33px;display:grid;place-content:center;background:#173742;border-radius:11px;color:var(--mint);font-weight:900}.flag,.tag{font-size:.73rem;letter-spacing:.04em;border-radius:99px;padding:4px 9px;background:#23314b;color:#d8e6fb;white-space:nowrap}.flag.on,.tag.sent{background:#183c38;color:var(--mint)}.tag.ba{background:#30234c;color:#e0cdff}.tag.held,.tag.sending,.tag.uncertain{background:#402c2c;color:var(--bad)}.hero{min-height:270px;display:grid;grid-template-columns:1fr minmax(130px,235px);align-items:center;position:relative;overflow:hidden;border:1px solid #36456a;background:linear-gradient(119deg,#17243d 0%,#14243d 52%,#20335a 100%);padding:28px 32px;border-radius:25px;gap:12px;isolation:isolate}.hero:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#c9abff16 1px,transparent 1px),linear-gradient(#88bbff12 1px,transparent 1px);background-size:26px 26px;mask-image:linear-gradient(to left,black,transparent 65%)}.eyebrow{letter-spacing:.18em;font-size:.71rem;color:var(--mint);font-weight:800;text-transform:uppercase;margin-bottom:11px}h1{font-size:clamp(2rem,5vw,3.7rem);letter-spacing:-.065em}.hero .sub{color:#c5d4ed;max-width:48ch;margin:13px 0 15px}.pet-zone{text-align:center;min-width:0}.pet{border:1px solid #6686bd66;border-radius:50%;width:clamp(114px,22vw,185px);height:clamp(114px,22vw,185px);padding:8px;background:radial-gradient(#3b6381,#203757 67%,#172a4b 70%);box-shadow:0 0 30px #8ab7ff24;transition:transform .2s}.pet:active{transform:scale(.94)}.pet img{width:100%;height:100%;object-fit:contain}.pet-note{font-size:.7rem;margin:6px 0 0;color:#b7c9e5}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}.stat{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:15px 17px;min-width:0}.stat strong{display:block;font-size:1.7rem;line-height:1.2;font-variant-numeric:tabular-nums}.stat span{font-size:.78rem;color:var(--muted)}.tabs{display:flex;gap:6px;overflow-x:auto;margin:22px 0 14px;padding:4px 0;scrollbar-width:thin}.tabs button,.btn{background:#263654;border:1px solid #3b4d70;color:var(--text);border-radius:12px;padding:9px 13px;min-height:42px}.tabs button{white-space:nowrap}.tabs button[aria-selected=true],.btn.primary{background:var(--mint);color:#0d2929;border-color:var(--mint);font-weight:750}.btn.small{font-size:.82rem;padding:7px 10px;min-height:36px}.btn.warn{border-color:#725345;color:#ffd7c4}.btn:disabled{opacity:.5;cursor:default}.section{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:19px;margin-bottom:12px}.flex{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.intro{color:var(--muted);font-size:.89rem;margin-top:8px}.notice{background:#302b47;color:#ede1ff;border:1px solid #554974;border-radius:13px;padding:10px 13px;font-size:.85rem;display:block;margin:0 0 12px}.notice.bad{background:#3d2b2d;border-color:#744645;color:#ffd2cd}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.wide{grid-column:1/-1}label{font-size:.78rem;color:#cbd8ef;font-weight:650;display:block}input,textarea,select{width:100%;border-radius:10px;border:1px solid #3c4c6c;background:#0c1426;color:var(--text);padding:10px;margin-top:3px;font-size:16px}input[type=checkbox]{width:auto;margin:0 6px 0 0;accent-color:var(--mint)}textarea{resize:vertical;min-height:80px}.actions{margin-top:13px}.job{border:1px solid var(--line);margin-top:8px;border-radius:15px;padding:12px 14px;background:#121e35}.job p{margin:5px 0;font-size:.85rem;color:var(--muted);overflow-wrap:anywhere}.job .tags{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.job a,.job button{font-size:.8rem}.empty{color:var(--muted);padding:18px 0 4px}.off{display:none!important}dialog{width:min(610px,calc(100% - 24px));border:1px solid #43597e;border-radius:18px;background:#18243d;color:var(--text);padding:18px;max-height:calc(100dvh - 32px);overflow:auto}dialog::backdrop{background:#020611c9}dialog h2{margin-bottom:9px}footer{color:var(--muted);font-size:.76rem;text-align:center;margin:20px 0 0}pre{white-space:pre-wrap;font:inherit;margin:7px 0;color:#cfdbef}#message{min-height:24px;margin-top:8px;color:var(--mint);overflow-wrap:anywhere}#message[aria-invalid=true]{color:var(--bad)}details summary{cursor:pointer;color:#c7dcff;font-weight:650}button:focus-visible{z-index:1}
+@media(max-width:640px){.wrap{padding:0 13px 32px}.hero{padding:20px 14px;grid-template-columns:1fr 118px;min-height:0}.hero .sub{font-size:.83rem}.pet-zone{align-self:center}.stats{grid-template-columns:1fr 1fr;gap:8px}.stat{padding:11px}.section{padding:13px}.grid{gap:8px}.hero .bullet{display:none}.Tabs{margin-top:13px}}
+@media(max-width:335px){.hero{grid-template-columns:1fr 84px}.pet{width:84px;height:84px}.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style></head><body>
+<div class="wrap">
+<header><div class="brand"><span class="brand-mark" aria-hidden="true">J</span> Jarvis</div><span class="flag" id="mode">Loading</span></header>
+<section class="hero" aria-labelledby="hero">
+<div><p class="eyebrow">Your job search</p><h1 id="hero">Business Analyst first.</h1><p class="sub" id="heroCopy">Verified applications, a clear queue, and interview prep from the roles you actually sent.</p><span class="tag ba" id="floorText">BA share ≥ 60%</span> <span class="tag bullet">India · IST</span></div>
+<div class="pet-zone"><button type="button" id="pet" class="pet" aria-label="Make Jarvis react"><span id="publicPet" aria-hidden="true" style="font-size:clamp(37px,7vw,62px);color:#b3ffeb;display:inline-block;line-height:1">✦</span></button><div class="pet-note" id="petCaption">Tap Jarvis</div></div>
+</section>
+<div class="stats" aria-label="Submission metrics">
+<div class="stat"><strong id="total">—</strong><span>Confirmed today</span></div><div class="stat"><strong id="ba">—</strong><span>Business Analyst</span></div>
+<div class="stat"><strong id="ratio">—</strong><span>BA share today</span></div><div class="stat"><strong id="all">—</strong><span>Confirmed overall</span></div>
+</div>
+<nav class="tabs" aria-label="Main menu"><button data-panel="queue" aria-selected="true">Applications</button><button data-panel="sources" aria-selected="false">Sources</button><button data-panel="reports" aria-selected="false">Reports &amp; prep</button><button data-panel="templates" aria-selected="false">HR templates</button><button data-panel="settings" aria-selected="false">Setup</button></nav>
+<div id="message" role="status" aria-live="polite"></div>
+<main>
+<section id="queue" class="pane" aria-label="Applications">
+<div class="section"><div class="flex between"><h2>Application queue</h2><div class="flex"><button class="btn small" id="sendBatch">Send verified queue</button><button class="btn small" id="reload">Refresh</button><button class="btn small primary" id="showAdd">Add or import a lead</button></div></div>
+<p class="intro">Leads aren’t counted as sent. To queue an email, verify the posting and the application address published for that specific role.</p>
+<div class="grid"><label>Search the queue<input id="query" type="search" placeholder="Company, role or city"></label><label>Show<select id="statusFilter"><option value="">All applications</option><option value="lead">Leads</option><option value="approved">Approved queue</option><option value="sent">Confirmed</option><option value="held">On hold</option><option value="uncertain">Unconfirmed send</option></select></label></div>
+<div class="grid"><label>Role group<select id="laneFilter"><option value="">All IT roles</option><option value="BA">Business Analyst</option><option value="IT">Other IT roles</option></select></label><label>Listed pay floor (LPA)<input id="payFilter" type="number" min="0" step="0.1" value="5"></label><label>Salary visibility<select id="unlistedFilter"><option value="include">Include unlisted pay</option><option value="listed">Only roles with listed pay</option></select></label></div><div id="jobs"></div></div></section>
+<section id="sources" class="pane off" aria-label="Sources"><div class="section"><div class="flex between"><h2>Employer boards</h2><button class="btn small primary" id="discover">Check boards</button></div><p class="intro">Check eligible public Greenhouse and Lever job feeds. Add a specific employer’s board slug; discovered jobs stay in review. For private groups, add the verified employer link manually.</p>
+<form class="grid" id="sourceForm"><label>Board type<select name="type"><option value="greenhouse">Greenhouse</option><option value="lever">Lever</option></select></label><label>Employer<input name="company" required maxlength="120" placeholder="Employer name"></label><label>Board slug<input name="slug" required maxlength="80" placeholder="company-name" pattern="[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}"></label><div class="actions"><button class="btn" type="submit">Add employer board</button></div></form>
+<div id="sourceList"></div></div></section>
+<section id="reports" class="pane off" aria-label="Reports and interview prep"><div class="section"><div class="flex between"><h2>Reports &amp; replies</h2><button class="btn small" id="downloadCsv">Export CSV</button></div><p class="intro">When deployed and authorized, the job runner emails a 7 AM plan and 9 PM report around those times. It also checks verified Gmail threads for replies.</p><div id="reportList"></div><div id="replyList"></div></div><div class="section"><h2>Interview prep brief</h2><p class="intro">Only confirmed roles go into the brief. Use it in any ChatGPT chat or study from it yourself.</p><div class="actions flex"><button class="btn primary" id="prep">Create prep brief</button><button class="btn off" id="copyPrep">Copy brief</button></div><textarea class="off" id="prepOutput" rows="9" aria-label="Interview prep brief" readonly></textarea></div></section>
+<section id="templates" class="pane off" aria-label="HR templates"><div class="section"><h2>HR email templates</h2><p class="intro">Generate an editable draft. Jarvis matches keywords from the job description to proof you provide. It never copies a job requirement into your experience. Nothing is sent from this tab.</p>
+<form class="grid" id="hrForm"><label>Format<select name="kind" id="hrKinds"></select></label><label>Recruiter's name (optional)<input name="hr"></label><label>Company<input name="company"></label><label>Role<input name="role"></label><label>Your name<input name="name"></label><label class="wide">Job description<textarea name="jd" rows="5" maxlength="16000"></textarea></label><label class="wide">Your verified experience, one “keyword: sentence” per line<textarea name="evidence" rows="4" maxlength="2200" placeholder="Excel: I used PivotTables to compare monthly sales for a class project."></textarea></label><div class="actions wide"><button class="btn primary" type="submit">Generate draft</button><button class="btn" type="button" id="copyHr">Copy email</button><a id="openHrMail" class="off" href="#" target="_blank" rel="noopener noreferrer">Open in Gmail</a></div><label class="wide">Subject<input name="subject"></label><label class="wide">Message<textarea name="body" rows="10"></textarea></label></form>
+<p class="intro" id="hrMatch"></p></div></section>
+<section id="settings" class="pane off" aria-label="Setup"><div class="section"><div class="flex between"><h2>Private setup</h2><span id="autoLabel" class="tag">Sending paused</span></div><p class="intro">Your scheduled worker runs in Google’s cloud. On this screen, you decide which verified addresses may receive your résumé.</p>
+<form class="grid" id="prefs"><label>Your name<input name="displayName" autocomplete="name" maxlength="100" placeholder="Name on your résumé"></label><label class="wide">Verified skills and projects for tailoring (private)<textarea name="proof" maxlength="2200" rows="3" placeholder="One line per skill, e.g. Excel: I used PivotTables to summarize sales data."></textarea></label><label>Application deadline (optional)<input type="date" name="end"></label><label>Minimum pay (LPA)<input type="number" required min="0" max="200" name="min"></label><label>Maximum pay (LPA)<input type="number" required min="0" max="300" name="max"></label><label>Minimum share of BA roles (%)<input type="number" required min="0" max="100" name="share"></label><label>Safety cap on sends per day<input type="number" required min="1" max="100" name="maxPerDay"></label><label class="wide">Google Drive résumé PDF file ID <span id="resumeFlag"></span><input name="resumeId" maxlength="150" autocomplete="off" placeholder="Leave blank to keep your saved PDF"></label><div class="actions wide flex"><button class="btn primary" type="submit">Save settings</button><button class="btn warn" id="toggle" type="button">Enable automatic sending</button></div></form>
+<p class="intro" id="lastTick"></p></div></section>
+</main>
+<footer>Jarvis · Independent job-search tool · Not a ChatGPT Dot</footer></div>
+<dialog id="addDialog"><form id="leadForm"><div class="flex between"><h2>Add a lead</h2><button type="button" class="btn small close">Close</button></div><div class="grid">
+<label>Company<input name="company" required maxlength="140"></label><label>Role title<input name="title" required maxlength="180"></label><label>City or India-eligible remote<input name="loc" required maxlength="150"></label><label class="wide">Official employer or ATS URL<input name="url" type="url"></label><label class="wide">LinkedIn or Telegram listing link (optional)<input name="sourceLink" type="url"></label><label>Official minimum CTC in LPA<input name="minPay" type="number" min="0" step="0.1"></label><label>Official maximum CTC in LPA<input name="maxPay" type="number" min="0" step="0.1"></label><label class="wide">Job description (optional)<textarea name="jd" maxlength="6000" rows="4"></textarea></label></div><div class="actions"><button class="btn primary" type="submit">Add for review</button></div></form></dialog>
+<dialog id="sendDialog"><form id="emailForm"><div class="flex between"><h2>Verify email route</h2><button type="button" class="btn small close">Close</button></div><p class="intro" id="reviewTitle"></p><input type="hidden" name="id"><div class="grid">
+<label class="wide">Recipient published for this role<input type="email" name="recipient" required maxlength="254"></label><label class="wide">Employer posting showing this email<input type="url" name="evidence" required></label><label>Listed minimum LPA (or leave blank)<input type="number" step="any" min="0" name="minPay"></label><label>Listed maximum LPA (or leave blank)<input type="number" step="any" min="0" name="maxPay"></label><label>Employer’s close date (if listed)<input type="date" name="openUntil"></label><label class="wide">Email subject<input name="subject" maxlength="200" required></label><label class="wide">Application email<textarea name="body" maxlength="6000" rows="6" required></textarea></label><label class="wide"><input name="verified" type="checkbox" required>I verified this job is open, full-time, eligible and India-based; this exact address is published for the role. I approve sending my saved PDF to this recipient.</label></div><div class="actions"><button class="btn primary" type="submit">Approve and queue this email</button></div></form></dialog>
+<dialog id="portalDialog"><form id="portalForm"><div class="flex between"><h2>Record a portal submission</h2><button type="button" class="btn small close">Close</button></div><p class="intro">Only record it after the employer or portal confirms. This does not send an application.</p><input type="hidden" name="id"><div class="grid"><label class="wide">Confirmation or receipt reference<input name="proof" required maxlength="230"></label><label class="wide"><input name="verified" type="checkbox" required>I submitted this application and verified the receipt.</label></div><div class="actions"><button class="btn primary" type="submit">Record confirmation</button></div></form></dialog>
+
+<script>
+const hrTemplates=Object.freeze({
+  apply:['Apply for an advertised role','Application for {role} | {name}','I’m applying for the {role} opening at {company}.\n\n{fit}\n\nI’ve attached my résumé for consideration. I’d welcome the chance to discuss how I could contribute.'],
+  cold:['Ask HR about openings','Entry-level {role} opportunities | {name}','I’m looking for entry-level {role} opportunities at {company}.\n\n{fit}\n\nAre there any suitable openings now or coming up? I’d be happy to share my résumé.'],
+  referral:['Request a referral','Referral request: {role} at {company}','I found a {role} opening at {company} and wanted to ask if you’d be comfortable referring me.\n\n{fit}\n\nIf it helps, I can share the posting and my résumé. No worries if you’re not the right person to ask.'],
+  follow:['Follow up on an application','Following up: {role} | {name}','I’m following up on my application for the {role} opening at {company}. I’m still interested and would appreciate any update on next steps when you have one.'],
+  reply:['Reply to a recruiter','Re: {role} at {company}','Thanks for reaching out about the {role} opportunity at {company}. I’m interested in learning more. Could you share the role priorities, location or work arrangement, and next steps?'],
+  confirm:['Confirm an interview','Interview confirmation: {role} | {name}','Thank you for inviting me to interview for the {role} position at {company}. I’m confirming my availability for [agreed date, time and time zone]. Please let me know if there’s anything specific I should prepare.'],
+  thanks:['Thank HR after an interview','Thank you: {role} interview | {name}','Thank you for arranging my interview for the {role} role at {company}. I appreciated learning about [specific topic discussed]. The conversation reinforced my interest, and I’d be glad to provide anything else you need.'],
+  reschedule:['Request an interview reschedule','Reschedule request: {role} interview','Thank you for arranging my {role} interview at {company}. I’m sorry, but I can’t make [scheduled slot]. Would [option 1] or [option 2], both in [time zone], work instead?'],
+  pay:['Ask about pay or notice period','Quick questions about the {role} opening','Thank you for sharing the {role} opportunity at {company}. Could you confirm the budgeted annual CTC, work location, and expected joining timeline? I’d like to make sure we’re aligned before proceeding.'],
+  decision:['Ask about interview status','Checking in: {role} interview | {name}','I’m checking in on the {role} interview process at {company}. I’m still interested. Is there an update on the hiring timeline or anything else you need from me?']
+});
+function makeHrMail(v){
+ const trim=(s,n)=>String(s||'').replace(/[\r\n]+/g,' ').trim().slice(0,n);
+ const role=trim(v.role,100)||'[Role]',company=trim(v.company,80)||'[Company]', name=trim(v.name,70)||'[Your name]';
+ const jd=String(v.jd||'').slice(0,16000);
+ const evidence=[];const matched=[];
+ for(const line of String(v.evidence||'').slice(0,2200).split(/\r?\n/)){
+   const i=line.indexOf(':');if(i<1)continue;
+   const keyword=trim(line.slice(0,i),50),claim=trim(line.slice(i+1),240);
+   if(!keyword||!claim)continue;
+   const key=keyword.replace(/[.*+?^$${}()|[\]\\]/g,'\\$&');
+   if(new RegExp('(?:^|[^A-Za-z0-9])'+key+'(?:$|[^A-Za-z0-9])','i').test(jd)){evidence.push(claim);matched.push(keyword);}
+   if(evidence.length===2)break;
+ }
+ const fit=[...new Set(evidence)].join(' ')||'[Add one verified skill or project relevant to this role.]';
+ const t=hrTemplates[v.kind]||hrTemplates.apply;
+ const values={role,company,name,fit}, fill=s=>s.replace(/\{(role|company|name|fit)\}/g,(_,k)=>values[k]);
+ return {subject:fill(t[1]).slice(0,185),body:'Hello '+(trim(v.hr,80)||'Hiring Team')+',\n\n'+fill(t[2])+'\n\nThank you,\n'+name,matched};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={hrTemplates,makeHrMail};
+</script>
+
+<script>
+(()=>{
+'use strict';
+const el=id=>document.getElementById(id), f=(p,n)=>p.elements.namedItem(n);
+const connected=typeof google!=='undefined'&&google.script&&google.script.run;
+const demoKey='jarvis-job-pet-demo-v1';
+const htmlEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const H=htmlEsc;
+const goodLink=s=>/^https:\/\/[a-z0-9.-]+(?::\d+)?(?:[/?#][^\s]*)?$/i.test(s)&&!/^https:\/\/[^/?#]*@/i.test(s);
+const importLink=s=>goodLink(s)&&/^https:\/\/(?:(?:(?:[a-z]{2}|www)\.)?linkedin\.com\/(?:jobs\/|posts\/|feed\/update\/)|t\.me\/[a-z0-9_\/]+)/i.test(s);
+const link=(url,label)=>goodLink(url)?'<a href="'+H(url)+'" target="_blank" rel="noopener noreferrer">'+H(label)+'</a>':'';
+const date=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const newid=()=>window.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
+const m=el('message');
+let initial=true,current=null,showing='',petTimer,busy=false,demo;
+function say(s,bad=false){m.textContent=s||'';m.setAttribute('aria-invalid',bad?'true':'false');}
+const sample=()=>({jobs:[
+ {id:'demo-ba1',company:'Demo Orchard Software',title:'Junior Business Analyst',loc:'Demo Bengaluru',lane:'BA',url:'',status:'sent',day:date(),note:'Example only. No email was sent.'},
+ {id:'demo-ba2',company:'Demo Meadow Systems',title:'Business Systems Analyst',loc:'Demo Remote India',lane:'BA',url:'',status:'sent',day:date(),note:'Example only. No email was sent.'},
+ {id:'demo-it1',company:'Demo Peak Data',title:'Junior SQL Developer',loc:'Demo Pune',lane:'IT',url:'',status:'sent',day:date(),note:'Example only. No email was sent.'},
+ {id:'demo-lead',company:'Demo Harbour Software',title:'Business Analyst Trainee',loc:'Demo Chennai',lane:'BA',url:'',status:'lead',day:'',note:'Example only. Explore the review controls.'}
+],sources:[],reports:[{subject:'Example 9 PM application report',body:'3 sample applications, 2 BA (66.7%). Data below is illustrative.',delivery:'demo',day:date()}],
+config:{min:5,max:20,share:60,maxPerDay:50,end:'',auto:false,displayName:''}, resume:false});
+function loadDemo(){try{return JSON.parse(localStorage.getItem(demoKey))||sample();}catch(_){return sample();}}
+function saveDemo(){try{localStorage.setItem(demoKey,JSON.stringify(demo));}catch(_){} }
+function count(r,day){let sent=r.filter(j=>j.status==='sent'&&(!day||j.day===day)),ba=sent.filter(j=>j.lane==='BA').length;return {total:sent.length,ba,other:sent.length-ba,percent:sent.length?Math.round(1000*ba/sent.length)/10:null};}
+function deriveDemo(){return {...demo,appStatus:'demo — does not send',day:date(),today:count(demo.jobs,date()),total:count(demo.jobs)};}
+function demoApi(n,v){
+ switch(n){
+ case 'getDashboard': return deriveDemo();
+ case 'addLead':{
+   if((!v.url&&!v.sourceLink)||(v.url&&!goodLink(v.url))||(v.sourceLink&&!importLink(v.sourceLink)))throw Error('Use an HTTPS employer, LinkedIn or Telegram listing link.');
+   const k=s=>s.split(/[?#]/)[0].toLowerCase().replace(/\/$/,'');
+   if(demo.jobs.some(j=>(j.url||j.sourceLink)&&k(j.url||j.sourceLink)===k(v.url||v.sourceLink)&&j.title.toLowerCase()===v.title.toLowerCase()&&j.company.toLowerCase()===v.company.toLowerCase()))throw Error('This job is already tracked.');
+   demo.jobs.unshift({...v,id:newid(),lane:/business(?:\s+systems?)?\s+analyst|functional analyst|business analysis/i.test(v.title)?'BA':'IT',status:'lead',note:'Saved in this browser only.'});break;}
+ case 'holdLead':{const j=demo.jobs.find(x=>x.id===v);if(j){j.status=j.status==='held'?'lead':'held';j.note='Updated on this device only.';}break;}
+ case 'addSource':{if(!/^[a-z0-9][a-z0-9_-]{0,79}$/i.test(v.slug))throw Error('Enter the board slug, not its URL.');if(demo.sources.some(s=>s.type===v.type&&s.slug===v.slug))throw Error('That board is already added.');demo.sources.push({...v,sourceId:newid(),lastState:'Does not fetch in demo mode.'});break;}
+ case 'removeSource': demo.sources=demo.sources.filter(s=>s.sourceId!==v);break;
+ case 'savePreferences':{const min=Number(v.min),max=Number(v.max);if(min>max)throw Error('Minimum pay must not exceed maximum pay.');demo.config={...demo.config,...v,min,max,share:Number(v.share),maxPerDay:Number(v.maxPerDay),resumeId:undefined,proof:undefined,auto:false};break;}
+ case 'exportCsv':{const k=['company','title','lane','loc','url','status','day','note'];const c=x=>{let v=String(x||'');return '"'+(/^[=+\-@\t\r]/.test(v)?"'"+v.replace(/"/g,'""'):v.replace(/"/g,'""'))+'"';};return k.join(',')+'\n'+demo.jobs.map(j=>k.map(a=>c(j[a])).join(',')).join('\n');}
+ case 'sendReadyNow': case 'approveEmail': case 'switchSending': case 'markPortalSent': case 'refreshNow':
+   throw Error('This preview does not connect to Gmail or submit anything. Open your private Jarvis web app to use this action.');
+ default: throw Error('Unknown action.');
+ }
+ saveDemo();return deriveDemo();
+}
+function call(n,v){
+ if(!connected)return new Promise((ok,no)=>{try{ok(demoApi(n,v));}catch(e){no(e);}});
+ return new Promise((ok,no)=>{
+  const run=google.script.run.withSuccessHandler(ok).withFailureHandler(e=>no(new Error(e.message||String(e))));
+  if(v===undefined)run[n]();else run[n](v);
+ });
+}
+async function action(n,v,done){
+ if(busy)return false;
+ busy=true;say('Working…');
+ try{const d=await call(n,v);if(typeof d==='object'&&d.config){current=d;render(false);}say(done||'Ready.');return true;}
+ catch(e){say(e.message,true);return false;}
+ finally{busy=false;}
+}
+function pct(v){return v==null?'—':v+'%';}
+function tag(t,cls=''){return '<span class="tag '+H(cls)+'">'+H(t)+'</span>';}
+function render(first){
+ if(!current)return;const d=current,c=d.config;
+ el('total').textContent=d.today.total;el('ba').textContent=d.today.ba;el('ratio').textContent=pct(d.today.percent);el('all').textContent=d.total.total;
+ el('floorText').textContent='BA share ≥ '+c.share+'%';el('mode').textContent=connected?'Private app':'Local preview';
+ el('mode').classList.toggle('on',connected);el('autoLabel').textContent=c.auto?'Automatic sending on':'Sending paused';
+ el('toggle').textContent=c.auto?'Pause sending':'Enable automatic sending';
+ el('lastTick').textContent=d.lastTick?'Most recent background run: '+new Date(d.lastTick).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST.':'No background run recorded yet.';
+ if(first||initial){
+  f(el('hrForm'),'name').value=c.displayName||'';f(el('hrForm'),'evidence').value=c.proof||'';
+  const form=el('prefs');['displayName','proof','end','min','max','share','maxPerDay'].forEach(k=>f(form,k).value=c[k]??'');initial=false;
+ }
+ el('resumeFlag').textContent=d.resume?'· PDF selected':'';
+ el('sourceList').innerHTML=d.sources.length?d.sources.map(s=>'<article class="job"><div class="flex between"><h3>'+H(s.company)+'</h3><button class="btn small warn" data-cmd="removeSource" data-id="'+H(s.sourceId)+'">Remove</button></div><p>'+H(s.type+' / '+s.slug)+' · '+H(s.lastState||'Not checked')+'</p></article>').join(''):'<p class="empty">No employer boards configured.</p>';
+ el('reportList').innerHTML=d.reports.length?d.reports.map(r=>'<details class="job"><summary>'+H(r.subject)+' · '+H(r.day)+'</summary><pre>'+H(r.body)+'</pre><p>'+H(r.delivery||'logged')+'</p></details>').join(''):'<p class="empty">No briefings yet.</p>';
+ const replies=d.jobs.filter(x=>x.reply);
+ el('replyList').innerHTML=replies.length?replies.map(x=>'<article class="job"><h3>'+H(x.company)+'</h3><p>'+H(x.reply)+'</p>'+
+ (x.thread&&/^[a-z0-9]+$/i.test(x.thread)?link('https://mail.google.com/mail/u/0/#all/'+x.thread,'Open thread in Gmail'):'')+'</article>').join(''):'<p class="empty">No recruiter replies recorded.</p>';
+ drawJobs();
+}
+function drawJobs(){
+ if(!current)return;
+ const q=el('query').value.trim().toLowerCase(),stat=el('statusFilter').value;
+ const labels={lead:'Review',approved:'Queued',sent:'Confirmed',held:'On hold',uncertain:'Check Gmail',sending:'Sending'};
+ const lane=el('laneFilter').value,pay=el('payFilter').value,onlyListed=el('unlistedFilter').value==='listed';
+ const rows=current.jobs.filter(j=>{
+  if((stat&&j.status!==stat)||(lane&&j.lane!==lane)||(q&&!(j.company+' '+j.title+' '+j.loc).toLowerCase().includes(q)))return false;
+  const listed=j.minPay!==undefined&&j.minPay!==null&&j.minPay!=='';
+  return listed?(pay===''||Number(j.minPay)>=Number(pay)):!onlyListed;
+ }).sort((a,b)=>Number(b.lane==='BA')-Number(a.lane==='BA'));
+ el('jobs').innerHTML=rows.length?rows.slice(0,160).map(j=>{
+ const active=['lead','held','approved'].includes(j.status);
+ const button=(cmd,t)=>'<button class="btn small" data-cmd="'+cmd+'" data-id="'+H(j.id)+'">'+t+'</button>';
+ return '<article class="job"><div class="flex between"><h3>'+H(j.title)+'</h3><div class="tags">'+tag(j.lane,j.lane==='BA'?'ba':'')+tag(labels[j.status]||j.status,j.status)+'</div></div><p>'+H(j.company)+' · '+H(j.loc)+(j.day?' · '+H(j.day):'')+(j.minPay?' · ₹'+H(j.minPay)+(j.maxPay&&j.maxPay!==j.minPay?'–'+H(j.maxPay):'')+' LPA':' · Pay not listed')+'</p><p>'+H(j.note||'')+'</p><div class="flex">'+link(j.url,'Open company application ↗')+link(j.sourceLink,'Original LinkedIn / Telegram post ↗')+(active?button('template','Tailor email')+button('approve','Review email')+button('hold',j.status==='held'?'Restore':'Hold')+button('portal','Log portal receipt'):'')+'</div></article>';
+ }).join('')+(rows.length>160?'<p class="empty">Showing the first 160 matching records. Use search to narrow.</p>':''):'<p class="empty">No matching records.</p>';
+}
+const tabs=[...document.querySelectorAll('[data-panel]')];
+tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>x.setAttribute('aria-selected',x===b?'true':'false'));document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('off',x.id!==b.dataset.panel));});
+const hr=el('hrForm'), kind=el('hrKinds');
+for(const [key,t] of Object.entries(hrTemplates))kind.add(new Option(t[0],key));
+let hrLead='';
+function syncMailLink(){
+ const subject=f(hr,'subject').value,body=f(hr,'body').value,a=el('openHrMail');
+ a.classList.toggle('off',!(subject&&body));
+ a.href='https://mail.google.com/mail/?view=cm&fs=1&su='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+}
+hr.onsubmit=e=>{e.preventDefault();const result=makeHrMail(Object.fromEntries(new FormData(hr)));
+ f(hr,'subject').value=result.subject;f(hr,'body').value=result.body;
+ el('hrMatch').textContent=result.matched.length?'Matched your proof for: '+result.matched.join(', ')+'.':'No verified experience matched. Fill in any bracketed details before using this draft.';
+ syncMailLink();
+};
+f(hr,'subject').oninput=syncMailLink;f(hr,'body').oninput=syncMailLink;
+el('copyHr').onclick=async()=>{const body=f(hr,'body');if(!body.value)return say('Generate an email first.',true);
+ try{await navigator.clipboard.writeText('Subject: '+f(hr,'subject').value+'\n\n'+body.value);say('Draft copied.');}catch(_){body.select();say('Copy the selected message from the text menu.');}
+};
+el('sendBatch').onclick=async()=>{if(!connected)return say('Use your private Gmail setup to send.',true);
+ const queued=current?.jobs.filter(j=>j.status==='approved')||[];if(!queued.length)return say('No verified applications are queued.');
+ if(!window.confirm('Send eligible applications from the '+queued.length+' verified emails in your queue?'))return;
+ const before=current.today.total;
+ if(await action('sendReadyNow',undefined,'Checked the verified queue.'))say((current.today.total-before)+' newly confirmed in Gmail Sent. Remaining items stay in the queue or need review.');
+};
+const open=(id)=>{el(id).showModal();
+ const target=el(id).querySelector('input:not([type=hidden])');if(target)target.focus();
+};
+document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+el('query').addEventListener('input',drawJobs);el('statusFilter').onchange=drawJobs;el('laneFilter').onchange=drawJobs;el('payFilter').oninput=drawJobs;el('unlistedFilter').onchange=drawJobs;
+el('reload').onclick=()=>action('getDashboard',undefined,'Refreshed.');
+el('discover').onclick=()=>action('refreshNow',undefined,'Employer boards checked. Leads still need review.');
+el('showAdd').onclick=()=>open('addDialog');
+function onForm(id,n,done,dialog){
+ el(id).onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,v=Object.fromEntries(new FormData(form));
+   if(f(form,'verified'))v.verified=f(form,'verified').checked;
+   if(await action(n,v,done)){if(dialog){form.reset();el(dialog).close();}else if(id==='sourceForm')form.reset();else if(id==='prefs')f(form,'resumeId').value='';}
+ };
+}
+onForm('leadForm','addLead','Lead saved. Nothing sent.','addDialog');
+onForm('emailForm','approveEmail','Email queued. It is not counted until Gmail confirms it.','sendDialog');
+onForm('portalForm','markPortalSent','Employer confirmation recorded.','portalDialog');
+onForm('sourceForm','addSource','Employer board saved.');
+onForm('prefs','savePreferences','Settings saved.');
+el('toggle').onclick=()=>{if(!current)return;const on=!current.config.auto; if(on&&connected&&!window.confirm('Enable Gmail sending for applications you have explicitly queued?'))return;
+action('switchSending',on,on?'Automatic sending enabled for the approved queue.':'Automatic sending paused.');};
+document.querySelector('main').onclick=async e=>{
+ const t=e.target.closest('[data-cmd]');if(!t)return;const cmd=t.dataset.cmd, id=t.dataset.id;
+ if(cmd==='removeSource'){if(connected&&!window.confirm('Remove this employer board? Existing leads stay.'))return;return action('removeSource',id,'Board removed.');}
+ if(cmd==='hold')return action('holdLead',id,'Queue updated.');
+ const j=current?.jobs.find(x=>x.id===id);if(!j)return;
+ if(cmd==='template'){hrLead=id;f(hr,'company').value=j.company;f(hr,'role').value=j.title;f(hr,'jd').value=j.jd||'';kind.value='apply';f(hr,'subject').value='';f(hr,'body').value='';syncMailLink();tabs.find(b=>b.dataset.panel==='templates').click();return;}
+ if(cmd==='portal'){const form=el('portalForm');form.reset();f(form,'id').value=id;return open('portalDialog');}
+ if(cmd==='approve'){
+  const form=el('emailForm');form.reset();f(form,'id').value=id;el('reviewTitle').textContent=j.title+' · '+j.company+' · '+j.loc;
+  const tailored=makeHrMail({kind:'apply',role:j.title,company:j.company,name:current.config.displayName,jd:j.jd,evidence:current.config.proof});
+  f(form,'subject').value=tailored.subject;
+  f(form,'evidence').value=goodLink(j.url)?j.url:'';f(form,'minPay').value=j.minPay||'';f(form,'maxPay').value=j.maxPay||'';
+  f(form,'body').value=tailored.body;
+  if(hrLead===id&&kind.value==='apply'&&f(hr,'subject').value&&f(hr,'body').value){f(form,'subject').value=f(hr,'subject').value;f(form,'body').value=f(hr,'body').value;}
+  return open('sendDialog');
+ }
+};
+el('prep').onclick=()=>{
+ const rows=current?.jobs.filter(j=>j.status==='sent'&&(!j.id.startsWith('demo-')||!connected))||[];
+ const list=rows.map(j=>'- '+j.company+' | '+j.title+' | '+j.loc+(j.day?' | '+j.day:'')).join('\n');
+ const prompt=(connected?'':'DEMO DATA ONLY. These roles are examples, not real submissions.\n\n')+
+ 'Help me prepare for interviews for these confirmed applications. Start with Business Analyst roles. Use one worked case per role family, keep experience honest, and do not assume interviews or offers are confirmed. Prioritize requirements, user stories, acceptance criteria, process mapping, UAT, SQL and Excel/Power BI.\n\n'+(list||'No confirmed applications yet.');
+ el('prepOutput').value=prompt;el('prepOutput').classList.remove('off');el('copyPrep').classList.remove('off');
+ if(!el('openChatGPT')){const a=document.createElement('a');a.id='openChatGPT';a.href='https://chatgpt.com/';a.target='_blank';a.rel='noopener noreferrer';a.textContent='Open ChatGPT';el('copyPrep').after(a);}
+};
+el('copyPrep').onclick=async()=>{try{await navigator.clipboard.writeText(el('prepOutput').value);say('Brief copied. Paste it into ChatGPT.');}catch(_){el('prepOutput').focus();el('prepOutput').select();say('Use Copy in the text selection menu.');}};
+el('downloadCsv').onclick=async()=>{try{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([await call('exportCsv')],{type:'text/csv'}));a.href=u;a.download='jarvis-applications.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}catch(e){say(e.message,true);}};
+const hints=['Ready to find your next role.','One verified match at a time.','Business Analyst first.','Interview prep is waiting.'];let petTap=0;
+function petPose(p){
+ const art=window.JARVIS_PET;if(art){el('petImage').src=matchMedia('(prefers-reduced-motion: reduce)').matches?art.still:art[p];}
+ else{const x=el('publicPet');if(x){x.textContent={idle:'✦',wave:'◔‿◔',jump:'✧',think:'◉_◉'}[p]||'✦';if(x.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)x.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-13px) scale(1.1)'},{transform:'translateY(0) scale(1)'}],{duration:490});}}
+}
+el('pet').onclick=()=>{const p=['wave','jump','think'][petTap%3];petPose(p);el('petCaption').textContent=hints[petTap++%hints.length];clearTimeout(petTimer);petTimer=setTimeout(()=>petPose('idle'),2000);};
+if(!connected){
+ demo=loadDemo();
+ const n=document.createElement('div');n.className='notice';n.innerHTML='Local preview: sample applications are fictional. This page cannot access Gmail or send. Launch your private Jarvis web app after Google setup.';
+ el('message').before(n);
+ const d=document.createElement('section');d.className='section';d.innerHTML='<h2>Open your private Jarvis app</h2><p class="intro">Once you deploy the private Google Apps Script app, paste its address here. It stays only on this device.</p><div class="grid"><label class="wide">Private Apps Script URL<input id="privateUrl" placeholder="https://script.google.com/macros/s/.../exec"></label></div><div class="actions flex"><button class="btn" id="savePrivate">Save address</button><a id="openPrivate" class="off" rel="noopener noreferrer" target="_blank">Open private Jarvis ↗</a></div>';
+ el('settings').append(d);
+ const privateOk=x=>/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec\/?$/.test(x);
+ function loadPrivate(x){el('privateUrl').value=x;if(privateOk(x)){el('openPrivate').href=x;el('openPrivate').classList.remove('off');}}
+ try{loadPrivate(localStorage.getItem('jarvis-private-url')||'');}catch(_){}
+ el('savePrivate').onclick=()=>{const x=el('privateUrl').value.trim();if(!privateOk(x)){say('Use the private Apps Script deployment URL ending in /exec.',true);return;}try{localStorage.setItem('jarvis-private-url',x);}catch(_){}loadPrivate(x);say('Private app address saved on this device.');};
+ if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname!=='script.google.com')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+petPose('idle');action('getDashboard',undefined,'');
+})();
+</script>
+
+</body></html>

@@ -1,2 +1,2 @@
-# Jarvis
-Android-installable job search companion and HR email template preview.
+# Jarvis — public GitHub Pages frontend
+Publish these files to the root of a public GitHub Pages repo. The page shows fictional sample data and provides an on-device link to a separately deployed private Google Apps Script app. It has no Gmail access, résumé, real applications, personalized artwork, or account credentials. It cannot submit anything. The private worker and setup guide are distributed separately.
