@@ -18,7 +18,7 @@
 <div class="stat"><strong id="total">—</strong><span>Confirmed today</span></div><div class="stat"><strong id="ba">—</strong><span>Business Analyst</span></div>
 <div class="stat"><strong id="ratio">—</strong><span>BA share today</span></div><div class="stat"><strong id="all">—</strong><span>Confirmed overall</span></div>
 </div>
-<nav class="tabs" aria-label="Main menu"><button data-panel="queue" aria-selected="true">Applications</button><button data-panel="sources" aria-selected="false">Sources</button><button data-panel="reports" aria-selected="false">Reports &amp; prep</button><button data-panel="templates" aria-selected="false">HR templates</button><button data-panel="settings" aria-selected="false">Setup</button></nav>
+<nav class="tabs" aria-label="Main menu"><button data-panel="queue" aria-selected="true">Applications</button><button data-panel="sources" aria-selected="false">Sources</button><button data-panel="reports" aria-selected="false">Reports &amp; prep</button><button data-panel="templates" aria-selected="false">HR templates</button><button data-panel="voice" aria-selected="false">Voice</button><button data-panel="settings" aria-selected="false">Setup</button></nav>
 <div id="message" role="status" aria-live="polite"></div>
 <main>
 <section id="queue" class="pane" aria-label="Applications">
@@ -33,6 +33,7 @@
 <section id="templates" class="pane off" aria-label="HR templates"><div class="section"><h2>HR email templates</h2><p class="intro">Generate an editable draft. Jarvis matches keywords from the job description to proof you provide. It never copies a job requirement into your experience. Nothing is sent from this tab.</p>
 <form class="grid" id="hrForm"><label>Format<select name="kind" id="hrKinds"></select></label><label>Recruiter's name (optional)<input name="hr"></label><label>Company<input name="company"></label><label>Role<input name="role"></label><label>Your name<input name="name"></label><label class="wide">Job description<textarea name="jd" rows="5" maxlength="16000"></textarea></label><label class="wide">Your verified experience, one “keyword: sentence” per line<textarea name="evidence" rows="4" maxlength="2200" placeholder="Excel: I used PivotTables to compare monthly sales for a class project."></textarea></label><div class="actions wide"><button class="btn primary" type="submit">Generate draft</button><button class="btn" type="button" id="copyHr">Copy email</button><a id="openHrMail" class="off" href="#" target="_blank" rel="noopener noreferrer">Open in Gmail</a></div><label class="wide">Subject<input name="subject"></label><label class="wide">Message<textarea name="body" rows="10"></textarea></label></form>
 <p class="intro" id="hrMatch"></p></div></section>
+<section id="voice" class="pane off" aria-label="Jarvis voice helper"><div class="section"><h2>Talk to Jarvis</h2><p class="intro">Ask about this app: “How many applications today?”, “What’s my BA percentage?”, or “Show recruiter replies.” Voice starts only when you tap the microphone. Your browser may process speech online. Typing also works.</p><form class="grid" id="voiceForm"><label class="wide">Ask Jarvis<input id="voiceText" maxlength="300" autocomplete="off" placeholder="Show my 9 PM briefing"></label><div class="actions wide"><button class="btn primary" type="submit">Ask</button><button class="btn" type="button" id="startMic">🎙 Speak</button><button class="btn" type="button" id="stopVoice">Stop</button></div></form><p id="voiceAnswer" aria-live="polite">Ready.</p><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT for Voice</a><p class="intro">For open-ended conversation, open ChatGPT and tap its Voice icon. Jarvis does not share your records with ChatGPT automatically.</p></div></section>
 <section id="settings" class="pane off" aria-label="Setup"><div class="section"><div class="flex between"><h2>Private setup</h2><span id="autoLabel" class="tag">Sending paused</span></div><p class="intro">Your scheduled worker runs in Google’s cloud. On this screen, you decide which verified addresses may receive your résumé.</p>
 <form class="grid" id="prefs"><label>Your name<input name="displayName" autocomplete="name" maxlength="100" placeholder="Name on your résumé"></label><label class="wide">Verified skills and projects for tailoring (private)<textarea name="proof" maxlength="2200" rows="3" placeholder="One line per skill, e.g. Excel: I used PivotTables to summarize sales data."></textarea></label><label>Application deadline (optional)<input type="date" name="end"></label><label>Minimum pay (LPA)<input type="number" required min="0" max="200" name="min"></label><label>Maximum pay (LPA)<input type="number" required min="0" max="300" name="max"></label><label>Minimum share of BA roles (%)<input type="number" required min="0" max="100" name="share"></label><label>Safety cap on sends per day<input type="number" required min="1" max="100" name="maxPerDay"></label><label class="wide">Google Drive résumé PDF file ID <span id="resumeFlag"></span><input name="resumeId" maxlength="150" autocomplete="off" placeholder="Leave blank to keep your saved PDF"></label><div class="actions wide flex"><button class="btn primary" type="submit">Save settings</button><button class="btn warn" id="toggle" type="button">Enable automatic sending</button></div></form>
 <p class="intro" id="lastTick"></p></div></section>
@@ -76,6 +77,25 @@ function makeHrMail(v){
  return {subject:fill(t[1]).slice(0,185),body:'Hello '+(trim(v.hr,80)||'Hiring Team')+',\n\n'+fill(t[2])+'\n\nThank you,\n'+name,matched};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={hrTemplates,makeHrMail};
+</script>
+
+<script>
+function voiceReply(input,d){
+ const t=String(input||'').toLowerCase().replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
+ const v=d?.today;
+ const preview=d?.appStatus?.startsWith('demo')?'These are sample numbers. ':'';
+ if(!t)return {say:'Try asking how many applications were sent today.'};
+ if(/\b(chatgpt|open ai|general question)\b/.test(t))return {say:'For a free-form conversation, tap Open ChatGPT Voice. I do not send your application records there.'};
+ if(/\b(send|submit|delete|approve|cancel)\b/.test(t)&&!/(?:how many|what|status|count|today)/.test(t))return {say:'Voice cannot send, approve, or delete anything. You can review applications in the app.'};
+ if(/\b(percentage|percent|share|ratio)\b/.test(t)&&v)return {say:preview+(v.percent==null?'There are no confirmed applications today.':v.ba+' of '+v.total+' confirmed applications today are Business Analyst, or '+v.percent+' percent.')};
+ if(/\b(reply|replies|response|responses)\b/.test(t))return {go:'reports',say:preview+((d?.jobs||[]).filter(j=>j.reply).length)+' application threads have recorded recruiter replies.'};
+ if(/\b(briefing|briefings|report|reports|plan)\b/.test(t))return {go:'reports',say:'Opening reports and interview prep. The private worker prepares briefings around seven A M and nine P M India time.'};
+ if(/\b(template|templates|draft|cover letter)\b/.test(t))return {go:'templates',say:'Opening the H R email templates.'};
+ if(/\b(queued|queue|pending)\b/.test(t))return {go:'queue',say:preview+((d?.jobs||[]).filter(j=>j.status==='approved').length)+' verified applications are in the send queue.'};
+ if(v&&/\b(sent|applications|today|status|count)\b/.test(t))return {say:preview+v.total+' applications are confirmed today, including '+v.ba+' Business Analyst applications.'};
+ return {say:'I can answer questions about application counts, Business Analyst percentage, recruiter replies, and briefings. For other questions, open ChatGPT Voice.'};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={voiceReply};
 </script>
 
 <script>
@@ -180,6 +200,30 @@ tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>x.setAttribute('aria-selected',x=
 const hr=el('hrForm'), kind=el('hrKinds');
 for(const [key,t] of Object.entries(hrTemplates))kind.add(new Option(t[0],key));
 let hrLead='';
+const voiceAnswer=el('voiceAnswer'),mic=el('startMic'),speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+let recognition=null;
+function runVoice(spoken){
+ const result=voiceReply(el('voiceText').value,current);
+ voiceAnswer.textContent=result.say;say(result.say);
+ if(result.go){const b=tabs.find(x=>x.dataset.panel===result.go);if(b)b.click();}
+ if(spoken&&'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window){
+   window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(result.say);u.lang='en-IN';window.speechSynthesis.speak(u);
+ }
+}
+el('voiceForm').onsubmit=e=>{e.preventDefault();runVoice(false);};
+el('stopVoice').onclick=()=>{recognition?.abort();if('speechSynthesis'in window)window.speechSynthesis.cancel();voiceAnswer.textContent='Stopped.';};
+mic.onclick=()=>{
+ if(!speech){voiceAnswer.textContent='Microphone recognition is unavailable here. Type your question or use your keyboard microphone.';return;}
+ try{
+   recognition=new speech();recognition.lang='en-IN';recognition.continuous=false;recognition.interimResults=false;
+   mic.disabled=true;voiceAnswer.textContent='Listening…';
+   recognition.onresult=e=>{el('voiceText').value=String(e.results[0][0].transcript||'').slice(0,300);runVoice(true);};
+   recognition.onerror=()=>{voiceAnswer.textContent='Microphone recognition was unavailable. Type your question or try Chrome with microphone permission.';};
+   recognition.onend=()=>{mic.disabled=false;recognition=null;};
+   recognition.start();
+ }catch(_){mic.disabled=false;voiceAnswer.textContent='Could not access the microphone. Try typing instead.';}
+};
+
 function syncMailLink(){
  const subject=f(hr,'subject').value,body=f(hr,'body').value,a=el('openHrMail');
  a.classList.toggle('off',!(subject&&body));

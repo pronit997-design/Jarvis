@@ -1,4 +1,4 @@
-const CACHE='jarvis-static-v2';
+const CACHE='jarvis-static-v3';
 const URLS=['./','./index.html','./icon-192.png','./icon-512.png','./manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(URLS))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(x=>x.startsWith('jarvis-static-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
