@@ -18,7 +18,7 @@
 <div class="stat"><strong id="total">—</strong><span>Confirmed today</span></div><div class="stat"><strong id="ba">—</strong><span>Business Analyst</span></div>
 <div class="stat"><strong id="ratio">—</strong><span>BA share today</span></div><div class="stat"><strong id="all">—</strong><span>Confirmed overall</span></div>
 </div>
-<nav class="tabs" aria-label="Main menu"><button data-panel="queue" aria-selected="true">Applications</button><button data-panel="sources" aria-selected="false">Sources</button><button data-panel="reports" aria-selected="false">Reports &amp; prep</button><button data-panel="templates" aria-selected="false">HR templates</button><button data-panel="voice" aria-selected="false">Voice</button><button data-panel="settings" aria-selected="false">Setup</button></nav>
+<nav class="tabs" aria-label="Main menu"><button data-panel="queue" aria-selected="true">Applications</button><button data-panel="search" aria-selected="false">Search</button><button data-panel="sources" aria-selected="false">Sources</button><button data-panel="reports" aria-selected="false">Reports &amp; prep</button><button data-panel="templates" aria-selected="false">HR templates</button><button data-panel="voice" aria-selected="false">Voice</button><button data-panel="settings" aria-selected="false">Setup</button></nav>
 <div id="message" role="status" aria-live="polite"></div>
 <main>
 <section id="queue" class="pane" aria-label="Applications">
@@ -26,6 +26,11 @@
 <p class="intro">Leads aren’t counted as sent. To queue an email, verify the posting and the application address published for that specific role.</p>
 <div class="grid"><label>Search the queue<input id="query" type="search" placeholder="Company, role or city"></label><label>Show<select id="statusFilter"><option value="">All applications</option><option value="lead">Leads</option><option value="approved">Approved queue</option><option value="sent">Confirmed</option><option value="held">On hold</option><option value="uncertain">Unconfirmed send</option></select></label></div>
 <div class="grid"><label>Role group<select id="laneFilter"><option value="">All IT roles</option><option value="BA">Business Analyst</option><option value="IT">Other IT roles</option></select></label><label>Listed pay floor (LPA)<input id="payFilter" type="number" min="0" step="0.1" value="5"></label><label>Salary visibility<select id="unlistedFilter"><option value="include">Include unlisted pay</option><option value="listed">Only roles with listed pay</option></select></label></div><div id="jobs"></div></div></section>
+<section id="search" class="pane off" aria-label="Search">
+<div class="section"><h2>Search the web</h2><p class="intro">Open Google results without an API key. Search general information, employer job listings, public LinkedIn jobs or public Telegram posts. Search results are leads, not verified openings.</p>
+<form class="grid" id="searchForm"><label>Search in<select name="mode" id="searchMode"><option value="employers">Employer career pages</option><option value="linkedin">Public LinkedIn jobs</option><option value="telegram">Public Telegram posts</option><option value="web">Google web search</option></select></label><label id="searchWhereWrap">Location<input name="where" value="India" maxlength="90"></label><label class="wide">Search terms<input name="q" maxlength="300" value="Business Analyst"></label><div class="actions wide"><button class="btn primary" type="submit">Search Google ↗</button><button class="btn" type="button" id="searchBA">Business Analyst</button><button class="btn" type="button" id="searchIT">Other fresher IT</button></div></form>
+<p class="intro" id="searchHint" aria-live="polite">Only the words you enter here are sent to Google when you search. No résumé or Gmail data is included.</p>
+<p><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT for a free-form question ↗</a></p></div></section>
 <section id="sources" class="pane off" aria-label="Sources"><div class="section"><div class="flex between"><h2>Employer boards</h2><button class="btn small primary" id="discover">Check boards</button></div><p class="intro">Check eligible public Greenhouse and Lever job feeds. Add a specific employer’s board slug; discovered jobs stay in review. For private groups, add the verified employer link manually.</p>
 <form class="grid" id="sourceForm"><label>Board type<select name="type"><option value="greenhouse">Greenhouse</option><option value="lever">Lever</option></select></label><label>Employer<input name="company" required maxlength="120" placeholder="Employer name"></label><label>Board slug<input name="slug" required maxlength="80" placeholder="company-name" pattern="[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}"></label><div class="actions"><button class="btn" type="submit">Add employer board</button></div></form>
 <div id="sourceList"></div></div></section>
@@ -80,6 +85,26 @@ if(typeof module!=='undefined'&&module.exports)module.exports={hrTemplates,makeH
 </script>
 
 <script>
+function makeSearchQuery(input){
+ const mode=['web','employers','linkedin','telegram'].includes(input.mode)?input.mode:'web';
+ const limit=(s,n)=>String(s||'').trim().replace(/[\r\n\t]+/g,' ').slice(0,n);
+ const q=limit(input.q,300);
+ if(mode==='web')return q;
+ const place=limit(input.where,90)||'India';
+ const role=q||'Business Analyst';
+ const hosts={employers:'(site:greenhouse.io OR site:lever.co OR site:myworkdayjobs.com OR site:smartrecruiters.com OR inurl:careers)', linkedin:'site:linkedin.com/jobs/view',telegram:'site:t.me/s'};
+ return [role,place,'(fresher OR trainee OR junior OR associate)',hosts[mode]].join(' ');
+}
+function makeSearchUrl(input){
+ const q=makeSearchQuery(input);if(!q)return '';
+ const u=new URL('https://www.google.com/search');
+ u.searchParams.set('q',q);
+ return u.href;
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={makeSearchQuery,makeSearchUrl};
+</script>
+
+<script>
 function voiceReply(input,d){
  const t=String(input||'').toLowerCase().replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
  const v=d?.today;
@@ -89,6 +114,7 @@ function voiceReply(input,d){
  if(/\b(send|submit|delete|approve|cancel)\b/.test(t)&&!/(?:how many|what|status|count|today)/.test(t))return {say:'Voice cannot send, approve, or delete anything. You can review applications in the app.'};
  if(/\b(percentage|percent|share|ratio)\b/.test(t)&&v)return {say:preview+(v.percent==null?'There are no confirmed applications today.':v.ba+' of '+v.total+' confirmed applications today are Business Analyst, or '+v.percent+' percent.')};
  if(/\b(reply|replies|response|responses)\b/.test(t))return {go:'reports',say:preview+((d?.jobs||[]).filter(j=>j.reply).length)+' application threads have recorded recruiter replies.'};
+ if(/\b(search|google)\b/.test(t))return {go:'search',say:'Opening Search. Enter your question or role, then tap Search Google.'};
  if(/\b(briefing|briefings|report|reports|plan)\b/.test(t))return {go:'reports',say:'Opening reports and interview prep. The private worker prepares briefings around seven A M and nine P M India time.'};
  if(/\b(template|templates|draft|cover letter)\b/.test(t))return {go:'templates',say:'Opening the H R email templates.'};
  if(/\b(queued|queue|pending)\b/.test(t))return {go:'queue',say:preview+((d?.jobs||[]).filter(j=>j.status==='approved').length)+' verified applications are in the send queue.'};
@@ -200,6 +226,26 @@ tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>x.setAttribute('aria-selected',x=
 const hr=el('hrForm'), kind=el('hrKinds');
 for(const [key,t] of Object.entries(hrTemplates))kind.add(new Option(t[0],key));
 let hrLead='';
+const jfSearch=el('searchForm');
+function searchModeUI(){
+ const isWeb=f(jfSearch,'mode').value==='web';
+ el('searchWhereWrap').classList.toggle('off',isWeb);
+ f(jfSearch,'q').placeholder=isWeb?'What would you like to look up?':'Business Analyst';
+}
+f(jfSearch,'mode').onchange=()=>{
+ if(f(jfSearch,'mode').value==='web'&&f(jfSearch,'q').value==='Business Analyst')f(jfSearch,'q').value='';
+ searchModeUI();
+};
+el('searchBA').onclick=()=>{if(f(jfSearch,'mode').value==='web')f(jfSearch,'mode').value='employers';f(jfSearch,'q').value='Business Analyst';searchModeUI();};
+el('searchIT').onclick=()=>{if(f(jfSearch,'mode').value==='web')f(jfSearch,'mode').value='employers';f(jfSearch,'q').value='(Data Analyst OR QA OR "IT Support" OR "Software Developer")';searchModeUI();};
+jfSearch.onsubmit=e=>{
+ e.preventDefault();
+ const u=makeSearchUrl(Object.fromEntries(new FormData(jfSearch)));
+ if(!u){el('searchHint').textContent='Enter a search term first.';return;}
+ const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Open these Google results ↗';el('searchHint').replaceChildren(a);a.click();
+};
+searchModeUI();
+
 const voiceAnswer=el('voiceAnswer'),mic=el('startMic'),speech=window.SpeechRecognition||window.webkitSpeechRecognition;
 let recognition=null;
 function runVoice(spoken){
