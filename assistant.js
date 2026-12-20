@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const KEY='jarvis-ultron-config-v1',MEM='jarvis-memory-v1',CHAT='jarvis-conversation-v1';
-let config={url:'http://127.0.0.1:8765',token:''},history=[],recognition=null;
+let config={url:'http://localhost:8765',token:''},history=[],recognition=null;
 try{config={...config,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
 try{history=JSON.parse(localStorage.getItem(CHAT)||'[]').slice(-40);}catch(_){history=[];}
 $('ultronUrl').value=config.url;$('ultronToken').value=config.token;
