@@ -33,6 +33,17 @@ class UltronApiTests(unittest.TestCase):
         with patch.object(engine,'ask',return_value='Hello Ronit'):
             code,data=self.call('POST','/v1/ask',{'text':'Say hello'})
         self.assertEqual(code,200); self.assertEqual(data['reply'],'Hello Ronit')
+    def test_claude_provider_uses_anthropic_messages_api(self):
+        with patch.object(engine,'PROVIDER','anthropic'), patch.object(engine,'MODEL','claude-sonnet-4-5'), \
+             patch.dict(os.environ,{'ANTHROPIC_API_KEY':'test-key'}), \
+             patch.object(engine,'post_json',return_value={'content':[{'type':'text','text':'Claude reply'}]}) as post:
+            answer=engine.ask('Hello')
+        self.assertEqual(answer,'Claude reply')
+        args=post.call_args.args
+        self.assertEqual(args[0],'https://api.anthropic.com/v1/messages')
+        self.assertEqual(args[1]['model'],'claude-sonnet-4-5')
+        self.assertEqual(args[2]['x-api-key'],'test-key')
+
     def test_rejects_empty_prompt(self):
         code,_=self.call('POST','/v1/ask',{'text':' '}); self.assertEqual(code,400)
     def test_speech_to_text_calls_termux_api(self):
