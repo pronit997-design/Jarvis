@@ -8,6 +8,7 @@ on:
       - 'index.html'
       - 'assistant.js'
       - 'ultron/**'
+      - 'tests/**'
       - 'manifest.webmanifest'
       - 'sw.js'
       - 'icon-192.png'
