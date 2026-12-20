@@ -1,0 +1,11 @@
+{
+  "appId": "com.pronit.jarvis",
+  "appName": "Jarvis",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
