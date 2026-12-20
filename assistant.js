@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const KEY='jarvis-ultron-config-v1',MEM='jarvis-memory-v1',CHAT='jarvis-conversation-v1';
-let config={url:'http://localhost:8765',token:''},history=[],recognition=null;
+let config={url:'http://127.0.0.1:8765',token:''},history=[],recognition=null;
 try{config={...config,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
 try{history=JSON.parse(localStorage.getItem(CHAT)||'[]').slice(-40);}catch(_){history=[];}
 $('ultronUrl').value=config.url;$('ultronToken').value=config.token;
@@ -13,8 +13,9 @@ function render(){const box=$('jarvisChat');box.replaceChildren();if(!history.le
 function saveChat(){localStorage.setItem(CHAT,JSON.stringify(history.slice(-40)));render();}
 function endpoint(path){return config.url.replace(/\/$/,'')+path;}
 async function request(path,body){const opts={method:body?'POST':'GET',headers:{'X-Jarvis-Token':config.token}};if(body){opts.headers['Content-Type']='application/json';opts.body=JSON.stringify(body);}const res=await fetch(endpoint(path),opts);const data=await res.json();if(!res.ok||data.ok===false)throw Error(data.error||'Ultron request failed ('+res.status+')');return data;}
-$('saveUltron').onclick=()=>{config={url:$('ultronUrl').value.trim().replace(/\/$/,''),token:$('ultronToken').value.trim()};if(!/^https?:\/\//.test(config.url)||!config.token){status('Enter a valid bridge address and private token.');return;}localStorage.setItem(KEY,JSON.stringify(config));status('Bridge settings saved on this device.');};
-$('testUltron').onclick=async()=>{try{config={url:$('ultronUrl').value.trim().replace(/\/$/,''),token:$('ultronToken').value.trim()};const d=await request('/v1/status');setState('Ultron connected · '+d.provider,true);status('Bridge connection confirmed.');}catch(e){setState('Bridge unavailable',false);status(e.message+' Start the Termux bridge and check its token.');}};
+function readConfig(){const url=$('ultronUrl').value.trim().replace(/\/$/,'');const token=$('ultronToken').value.trim();if(!/^https?:\/\//i.test(url)||!token)throw Error('Enter a valid bridge address and private token.');return {url,token};}
+$('saveUltron').onclick=()=>{try{config=readConfig();localStorage.setItem(KEY,JSON.stringify(config));status('Bridge settings saved on this device.');setState('Bridge configured · not tested',false);}catch(e){status(e.message);}};
+$('testUltron').onclick=async()=>{try{config=readConfig();const d=await request('/v1/status');localStorage.setItem(KEY,JSON.stringify(config));setState('Ultron connected · '+d.provider,true);status('Bridge connection confirmed. Failover: '+(d.failover_order||[]).join(' then '));}catch(e){setState('Bridge unavailable',false);status(e.message+' On Android, 127.0.0.1 means this phone; a bridge running only on your Mac is not reachable at that address.');}};
 $('jarvisMemory').onchange=()=>{localStorage.setItem(MEM,$('jarvisMemory').value);status('Memory saved on this device.');};
 $('clearJarvisChat').onclick=()=>{if(!confirm('Clear the conversation saved on this device?'))return;history=[];saveChat();status('Conversation cleared.');};
 $('jarvisOpenUrl').onsubmit=async e=>{e.preventDefault();if(!config.token){status('Connect Ultron before opening a URL on the phone.');return;}const url=$('jarvisUrl').value.trim();if(!/^https?:\/\//i.test(url)){status('Only HTTP or HTTPS links are allowed.');return;}try{const d=await request('/v1/open',{url});if(d.ok)status('URL handed to Android.');else throw Error(d.error||'Android could not open the URL.');}catch(err){status('Could not open URL: '+err.message);}};
