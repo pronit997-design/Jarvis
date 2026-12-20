@@ -51,6 +51,7 @@ jobs:
         run: |
           node --check assistant.js
           python -m py_compile ultron/ultron.py
+          python -m unittest discover -s tests -v
       - name: Generate Android project
         run: npx cap add android
       - name: Permit loopback Ultron bridge only
