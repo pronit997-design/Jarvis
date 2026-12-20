@@ -12,6 +12,7 @@ on:
       - 'sw.js'
       - 'icon-192.png'
       - 'icon-512.png'
+      - 'jarvis-logo.svg'
       - 'package.json'
       - 'package-lock.json'
       - 'capacitor.config.json'
@@ -44,7 +45,10 @@ jobs:
       - name: Prepare web assets
         run: |
           mkdir -p www
-          cp index.html assistant.js manifest.webmanifest sw.js icon-192.png icon-512.png www/
+          cp index.html assistant.js manifest.webmanifest sw.js jarvis-logo.svg www/
+          convert jarvis-logo.svg -resize 192x192 icon-192.png
+          convert jarvis-logo.svg -resize 512x512 icon-512.png
+          cp icon-192.png icon-512.png www/
       - name: Install Capacitor
         run: npm install
       - name: Check assistant and Ultron syntax
