@@ -34,6 +34,12 @@ public class JarvisGmail extends Plugin {
             JSObject out=new JSObject(); out.put("ok",true); call.resolve(out);
         } else call.reject("Google authorization was cancelled or failed.");
     }
+    @PluginMethod public void templates(PluginCall call) {
+        try(java.io.InputStream in=getContext().getAssets().open("jarvis-templates.json")) {
+            java.util.Scanner scanner=new java.util.Scanner(in,"UTF-8").useDelimiter("\\A");
+            JSObject out=new JSObject();out.put("items",new JSONObject(scanner.next()));call.resolve(out);
+        } catch(Exception e){call.reject("Template library unavailable.");}
+    }
     @PluginMethod public void status(PluginCall call) {
         SharedPreferences p=getContext().getSharedPreferences(WORK,0);
         JSObject out=new JSObject(); out.put("enabled",p.getBoolean("enabled",false));
@@ -45,7 +51,9 @@ public class JarvisGmail extends Plugin {
         if(enabled && senders.trim().isEmpty()) {call.reject("Enter trusted recruiter email addresses first.");return;}
         for(String s:senders.split(",")) if(!s.trim().isEmpty() && !s.trim().matches("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}")) {call.reject("Invalid email address.");return;}
         SharedPreferences p=getContext().getSharedPreferences(WORK,0);
-        p.edit().putString("senders",senders.toLowerCase(Locale.ROOT)).putBoolean("enabled",enabled)
+        String template=call.getString("template","hr-general");
+        if(!Arrays.asList("hr-general","hr-follow-up","mini-ronit").contains(template)){call.reject("Choose a routine acknowledgment template.");return;}
+        p.edit().putString("template",template).putString("senders",senders.toLowerCase(Locale.ROOT)).putBoolean("enabled",enabled)
           .putLong("start",System.currentTimeMillis()/1000).apply();
         WorkManager wm=WorkManager.getInstance(getContext());
         if(enabled) {
@@ -103,7 +111,10 @@ public class JarvisGmail extends Plugin {
               h.containsKey("list-id") || !"no".equalsIgnoreCase(h.getOrDefault("auto-submitted","no")) ||
               h.containsKey("precedence") || lower.matches(".*(offer|interview|salary|compensation|document|assessment|withdraw|reject|schedule|confirm).*") ||
               !lower.matches(".*(recruiter|opportunity|reaching out|referral|follow.up).*")) continue;
-            String body="Thank you for reaching out. I will review your message and follow up.\r\n\r\nRegards,\r\nRonit";
+            String body;
+            try(java.util.Scanner scanner=new java.util.Scanner(ctx.getAssets().open("jarvis-templates.json"),"UTF-8").useDelimiter("\\A")) {
+                body=new JSONObject(scanner.next()).getString(p.getString("template","hr-general")).replace("\n","\r\n");
+            }
             String mime="To: "+from+"\r\nSubject: Re: "+subject.replaceFirst("(?i)^re:\\s*","")+
               "\r\nAuto-Submitted: auto-replied\r\n"+
               (h.containsKey("message-id")?"In-Reply-To: "+h.get("message-id")+"\r\nReferences: "+h.get("message-id")+"\r\n":"")+
