@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'assistant.js'
+      - 'ultron/**'
       - 'manifest.webmanifest'
       - 'sw.js'
       - 'icon-192.png'
@@ -36,11 +38,25 @@ jobs:
       - name: Prepare web assets
         run: |
           mkdir -p www
-          cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png www/
+          cp index.html assistant.js manifest.webmanifest sw.js icon-192.png icon-512.png www/
       - name: Install Capacitor
         run: npm install
       - name: Generate Android project
         run: npx cap add android
+      - name: Permit loopback Ultron bridge only
+        run: |
+          mkdir -p android/app/src/main/res/xml
+          cat > android/app/src/main/res/xml/network_security_config.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <network-security-config>
+            <base-config cleartextTrafficPermitted="false" />
+            <domain-config cleartextTrafficPermitted="true">
+              <domain includeSubdomains="false">127.0.0.1</domain>
+              <domain includeSubdomains="false">localhost</domain>
+            </domain-config>
+          </network-security-config>
+          EOF
+          sed -i 's/<application /<application android:usesCleartextTraffic="true" android:networkSecurityConfig="@xml\/network_security_config" /' android/app/src/main/AndroidManifest.xml
       - name: Sync Android assets
         run: npx cap sync android
       - name: Build debug APK
