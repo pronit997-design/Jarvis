@@ -45,11 +45,11 @@ jobs:
       - name: Prepare web assets
         run: |
           sudo apt-get update
-          sudo apt-get install -y imagemagick
+          sudo apt-get install -y imagemagick librsvg2-bin
           mkdir -p www
           cp index.html assistant.js manifest.webmanifest sw.js jarvis-logo.svg www/
-          convert jarvis-logo.svg -resize 192x192 icon-192.png
-          convert jarvis-logo.svg -resize 512x512 icon-512.png
+          rsvg-convert -w 192 -h 192 jarvis-logo.svg -o icon-192.png
+          rsvg-convert -w 512 -h 512 jarvis-logo.svg -o icon-512.png
           cp icon-192.png icon-512.png www/
       - name: Install Capacitor
         run: npm install
@@ -69,7 +69,7 @@ jobs:
             density=$1
             pixels=$2
             mkdir -p "android/app/src/main/res/mipmap-$density"
-            convert jarvis-logo.svg -background none -resize ${pixels}x${pixels} "android/app/src/main/res/mipmap-$density/ic_launcher.png"
+            rsvg-convert -w ${pixels} -h ${pixels} jarvis-logo.svg -o "android/app/src/main/res/mipmap-$density/ic_launcher.png"
             cp "android/app/src/main/res/mipmap-$density/ic_launcher.png" "android/app/src/main/res/mipmap-$density/ic_launcher_round.png"
           done
       - name: Permit loopback Ultron bridge only
