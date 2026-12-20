@@ -40,7 +40,7 @@ const VOICE_KEY='jarvis-voice-settings-v1';let voiceSettings={auto:true,voice:''
 function voiceStatus(t){const e=$('jarvisVoiceStatus');if(e)e.textContent=t;}
 function saveVoiceSettings(){voiceSettings={auto:!!$('jarvisAutoSpeak')?.checked,voice:$('jarvisVoice')?.value||'',rate:Number($('jarvisRate')?.value||.88)};localStorage.setItem(VOICE_KEY,JSON.stringify(voiceSettings));}
 function populateVoices(){const select=$('jarvisVoice');if(!select||!('speechSynthesis'in window))return;const previous=voiceSettings.voice||select.value;const voices=speechSynthesis.getVoices();const english=voices.filter(v=>/^en(-|_)/i.test(v.lang));const others=voices.filter(v=>!/^en(-|_)/i.test(v.lang));const preferred=english.filter(v=>/en-GB|en_GB/i.test(v.lang)&&/daniel|george|ryan|oliver|arthur|male/i.test(v.name));const ordered=[...preferred,...english.filter(v=>!preferred.includes(v)),...others];select.replaceChildren(new Option('Auto · best available voice',''));ordered.forEach(v=>select.add(new Option(v.name+' ('+v.lang+')',v.name)));const fallback=preferred[0]?.name||english.find(v=>/en-GB|en_GB/i.test(v.lang))?.name||'';select.value=[...select.options].some(o=>o.value===previous)?previous:fallback;voiceSettings.voice=select.value;}
-async function speakText(text){const clean=String(text||'').trim().slice(0,1800);if(!clean)return false;const rate=Number($('jarvisRate')?.value||voiceSettings.rate||.88);if(config.token && !('speechSynthesis' in window)){try{const d=await request('/v1/speak',{text:clean,rate,pitch:.82});if(d.ok){voiceStatus('Speaking through Android text-to-speech.');return true;}throw Error(d.error||'Android TTS failed');}catch(e){voiceStatus('Android TTS unavailable; trying browser voice. '+e.message);}}
+async function speakText(text){if(window.Capacitor?.Plugins?.JarvisVoice){try{await window.Capacitor.Plugins.JarvisVoice.speak({text:String(text).slice(0,1800)});voiceStatus('Spoken with Android English voice.');return true;}catch(_){}}const clean=String(text||'').trim().slice(0,1800);if(!clean)return false;const rate=Number($('jarvisRate')?.value||voiceSettings.rate||.88);if(config.token && !('speechSynthesis' in window)){try{const d=await request('/v1/speak',{text:clean,rate,pitch:.82});if(d.ok){voiceStatus('Speaking through Android text-to-speech.');return true;}throw Error(d.error||'Android TTS failed');}catch(e){voiceStatus('Android TTS unavailable; trying browser voice. '+e.message);}}
  if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window)){voiceStatus('No speech output engine is available on this device.');return false;}return new Promise(resolve=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(clean);u.lang='en-GB';u.rate=rate;u.pitch=.9;const british=speechSynthesis.getVoices().filter(v=>/^en[-_]GB/i.test(v.lang));if(british.length)u.voice=british.find(v=>/Daniel|George|Ryan|Oliver|Arthur|Male/i.test(v.name))||british[0];const selected=$('jarvisVoice')?.value;if(selected){const v=speechSynthesis.getVoices().find(x=>x.name===selected);if(v)u.voice=v;}u.onend=()=>{voiceStatus('Speech finished.');resolve(true);};u.onerror=e=>{voiceStatus('Browser speech failed: '+(e.error||'unknown error'));resolve(false);};speechSynthesis.speak(u);voiceStatus('Speaking with browser voice: '+(u.voice?.name||'system default')+'.');}catch(e){voiceStatus('Speech failed: '+e.message);resolve(false);}});}
 $('jarvisAutoSpeak').checked=voiceSettings.auto;$('jarvisRate').value=String(voiceSettings.rate);if('speechSynthesis'in window){populateVoices();speechSynthesis.onvoiceschanged=populateVoices;}
 $('jarvisVoice').value=voiceSettings.voice;$('jarvisAutoSpeak').onchange=saveVoiceSettings;$('jarvisVoice').onchange=saveVoiceSettings;$('jarvisRate').oninput=saveVoiceSettings;
@@ -69,8 +69,28 @@ avatarLoad();render();if(config.token)setState('Bridge configured · not tested'
  }).catch(()=>{});
  run('status').then(d=>report((d.enabled?'Monitoring enabled. ':'Monitoring disabled. ')+d.last)).catch(()=>{});
  let rec=null,active=false,restart=false;
- const stop=()=>{active=false;restart=false;if(rec)rec.abort();el('jgVoice').textContent='Voice stopped.';};
+ const stop=()=>{active=false;restart=false;window.Capacitor?.Plugins?.JarvisVoice?.stop().catch(()=>{});if(rec)rec.abort();el('jgVoice').textContent='Voice stopped.';};
  const listen=()=>{
+   const voice=window.Capacitor?.Plugins?.JarvisVoice;
+   if(voice){
+     if(!active)return;
+     el('jgVoice').textContent='● Listening with Android speech recognition…';
+     voice.listen().then(async d=>{
+       if(!active)return;
+       const t=String(d.text||'').trim();
+       if(/^(jarvis )?(stop listening|stop voice|goodbye)$/i.test(t)){stop();return;}
+       el('jgVoice').textContent='Heard: '+t;
+       if(/^(jarvis )?(check|read) (my )?(gmail|inbox)$/i.test(t)){
+         try{report((await run('check')).summary);}catch(e){report(e.message);}
+         if(active)setTimeout(listen,800);return;
+       }
+       const input=el('jarvisPrompt'),form=el('jarvisChatForm');
+       if(input&&form){input.value=t;form.requestSubmit();}
+       const resume=()=>{if(!active)return;if(form?.querySelector('button[type=submit]')?.disabled || window.speechSynthesis?.speaking){setTimeout(resume,600);return;}setTimeout(listen,800);};
+       setTimeout(resume,1000);
+     }).catch(e=>{active=false;el('jgVoice').textContent=e.message||'Listening stopped.';});
+     return;
+   }
    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
    if(!SR){el('jgVoice').textContent='Speech recognition unavailable on this device.';active=false;return;}
    if(!active)return;
