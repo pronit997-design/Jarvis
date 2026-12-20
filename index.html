@@ -10,7 +10,7 @@
 .mini-face{width:92px;height:92px;border-radius:50%;object-fit:cover;border:2px solid var(--mint);box-shadow:0 0 22px #6ef0cb33}.chat-log{display:flex;flex-direction:column;gap:9px;max-height:390px;overflow:auto;margin:15px 0;padding:10px;border:1px solid var(--line);border-radius:14px;background:#0b1426}.chat-bubble{max-width:92%;padding:10px 13px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}.chat-bubble.user{align-self:flex-end;background:#21433f;color:#eafff8}.chat-bubble.jarvis{align-self:flex-start;background:#1c2a45;color:var(--text)}.chat-meta{font-size:.68rem;color:var(--muted);margin-bottom:3px}.mini-speaking{animation:miniPulse 1.2s ease-in-out infinite}@keyframes miniPulse{50%{box-shadow:0 0 30px #6ef0cb99;transform:scale(1.025)}}
 </style></head><body>
 <div class="wrap">
-<header><div class="brand"><span class="brand-mark" aria-hidden="true">J</span> Jarvis</div><span class="flag" id="mode">Loading</span></header>
+<header><div class="brand"><span class="brand-mark" aria-hidden="true">J</span> Jarvis</div><div class="flex"><button class="btn primary small" id="globalJarvisMic" type="button" aria-label="Talk to Jarvis">🎙 Talk to Jarvis</button><span class="flag" id="mode">Loading</span></div></header>
 <section class="hero" aria-labelledby="hero">
 <div><p class="eyebrow">Your job search</p><h1 id="hero">Business Analyst first.</h1><p class="sub" id="heroCopy">Verified applications, a clear queue, and interview prep from the roles you actually sent.</p><span class="tag ba" id="floorText">BA share ≥ 60%</span> <span class="tag bullet">India · IST</span></div>
 <div class="pet-zone"><button type="button" id="pet" class="pet" aria-label="Make Jarvis react"><span id="publicPet" aria-hidden="true" style="font-size:clamp(37px,7vw,62px);color:#b3ffeb;display:inline-block;line-height:1">✦</span></button><div class="pet-note" id="petCaption">Tap Jarvis</div></div>
@@ -371,6 +371,7 @@ if(!connected){
  if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname!=='script.google.com')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 petPose('idle');action('getDashboard',undefined,'');
+const globalMic=$('globalJarvisMic');if(globalMic)globalMic.onclick=()=>{document.querySelector('[data-panel="assistant"]')?.click();setTimeout(()=>$('jarvisMic')?.click(),180);};
 })();
 </script>
 
