@@ -41,6 +41,10 @@ jobs:
           cp index.html assistant.js manifest.webmanifest sw.js icon-192.png icon-512.png www/
       - name: Install Capacitor
         run: npm install
+      - name: Check assistant and Ultron syntax
+        run: |
+          node --check assistant.js
+          python -m py_compile ultron/ultron.py
       - name: Generate Android project
         run: npx cap add android
       - name: Permit loopback Ultron bridge only
