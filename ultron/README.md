@@ -39,7 +39,7 @@ When prompted, enter the Mac model URL from step 1 and model name `qwen2.5:3b`. 
 
 ### 3. Connect the Jarvis app
 
-Open **Mini Ronit + AI** in Jarvis. Set the Ultron address to `http://127.0.0.1:8765`, paste the token printed by Termux, tap **Save connection**, then **Test bridge**. Grant microphone and notification permissions when Android asks.
+Open **Mini Ronit + AI** in Jarvis. Set the Ultron address to `http://localhost:8765`, paste the token printed by Termux, tap **Save connection**, then **Test bridge**. Grant microphone and notification permissions when Android asks.
 
 If you want a phone-only model, use a compatible OpenAI-style local model server on the phone and enter its URL in the Termux setup prompt instead of the Mac URL. Phone-only inference depends on device RAM and performance.
 
