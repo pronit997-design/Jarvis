@@ -6,7 +6,8 @@ from urllib.request import Request, urlopen
 
 TOKEN=os.getenv("ULTRON_TOKEN","")
 PROVIDER=os.getenv("ULTRON_PROVIDER","gemini").lower()
-MODEL=os.getenv("ULTRON_MODEL","gemini-2.0-flash")
+MODEL=os.getenv("ULTRON_MODEL","local-model")
+LOCAL_URL=os.getenv("ULTRON_LOCAL_URL","http://127.0.0.1:8080/v1/chat/completions")
 SYSTEM=("You are Jarvis, a calm, precise, courteous personal assistant. "
        "Speak naturally and concisely with a composed, lightly witty tone. "
        "Never claim an action succeeded unless a tool confirms it. "
@@ -19,12 +20,16 @@ def android(args, timeout=30):
     except Exception as e: return {"ok":False,"error":str(e)[:400]}
 
 def ask(prompt):
-    if PROVIDER=="openrouter":
-        key=os.getenv("OPENROUTER_API_KEY","")
-        if not key: raise RuntimeError("OPENROUTER_API_KEY is missing")
-        url="https://openrouter.ai/api/v1/chat/completions"
+    if PROVIDER in ("openrouter","local"):
+        if PROVIDER=="openrouter":
+            key=os.getenv("OPENROUTER_API_KEY","")
+            if not key: raise RuntimeError("OPENROUTER_API_KEY is missing")
+            url="https://openrouter.ai/api/v1/chat/completions"
+            headers={"Authorization":"Bearer "+key}
+        else:
+            url=LOCAL_URL
+            headers={}
         body={"model":MODEL,"messages":[{"role":"system","content":SYSTEM},{"role":"user","content":prompt}]}
-        headers={"Authorization":"Bearer "+key}
     else:
         key=os.getenv("GEMINI_API_KEY","")
         if not key: raise RuntimeError("GEMINI_API_KEY is missing")
@@ -33,7 +38,7 @@ def ask(prompt):
         headers={}
     req=Request(url,data=json.dumps(body).encode(),headers={**headers,"Content-Type":"application/json"},method="POST")
     with urlopen(req,timeout=45) as r: data=json.loads(r.read())
-    if PROVIDER=="openrouter": return data["choices"][0]["message"]["content"]
+    if PROVIDER in ("openrouter","local"): return data["choices"][0]["message"]["content"]
     return "".join(p.get("text","") for p in data["candidates"][0]["content"]["parts"])
 
 class API(BaseHTTPRequestHandler):
