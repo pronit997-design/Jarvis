@@ -60,6 +60,18 @@ jobs:
           python -m unittest discover -s tests -v
       - name: Generate Android project
         run: npx cap add android
+      - name: Apply Jarvis launcher icon
+        run: |
+          # Android launcher icons are native resources; copying the SVG into www/ does not change them.
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
+            set -- $spec
+            density=$1
+            pixels=$2
+            mkdir -p "android/app/src/main/res/mipmap-$density"
+            convert jarvis-logo.svg -background none -resize ${pixels}x${pixels} "android/app/src/main/res/mipmap-$density/ic_launcher.png"
+            cp "android/app/src/main/res/mipmap-$density/ic_launcher.png" "android/app/src/main/res/mipmap-$density/ic_launcher_round.png"
+          done
       - name: Permit loopback Ultron bridge only
         run: |
           mkdir -p android/app/src/main/res/xml
