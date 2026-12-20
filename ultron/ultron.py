@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Ultron engine: private loopback bridge for Android Termux + Termux:API."""
-import json, os, secrets, subprocess
+import json, os, secrets, subprocess, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.request import Request, urlopen
 
@@ -80,6 +80,21 @@ class API(BaseHTTPRequestHandler):
                 return self.reply(200,android(["termux-tts-speak","-r",str(rate),"-p",str(pitch),q],35))
             if self.path=="/v1/notify":
                 return self.reply(200,android(["termux-notification","--title",str(d.get("title","Jarvis"))[:80],"--content",str(d.get("text",""))[:500]]))
+            if self.path=="/v1/remind":
+                title=str(d.get("title","Jarvis reminder")).strip()[:80]
+                message=str(d.get("text","")).strip()[:500]
+                delay=int(d.get("delay_seconds",0))
+                if not message or delay<1 or delay>2592000:
+                    return self.reply(400,{"ok":False,"error":"Reminder needs text and a delay between 1 second and 30 days"})
+                timer=threading.Timer(delay,android,args=(["termux-notification","--title",title,"--content",message],))
+                timer.daemon=True
+                timer.start()
+                return self.reply(200,{"ok":True,"scheduled_in_seconds":delay})
+            if self.path=="/v1/open":
+                target=str(d.get("url","")).strip()
+                if not target.startswith(("https://","http://")) or len(target)>2000:
+                    return self.reply(400,{"ok":False,"error":"Only valid HTTP or HTTPS URLs can be opened"})
+                return self.reply(200,android(["termux-open",target],20))
             return self.reply(404,{"ok":False,"error":"Not found"})
         except Exception as e: return self.reply(502,{"ok":False,"error":str(e)[:400]})
 
