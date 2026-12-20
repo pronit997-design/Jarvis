@@ -52,15 +52,21 @@ avatarLoad();render();if(config.token)setState('Bridge configured · not tested'
 (()=>{
  const panel=document.getElementById('assistant'); if(!panel)return;
  const section=document.createElement('div');section.className='section';
- section.innerHTML='<h2>Gmail &amp; voice controls</h2><p class="intro">Connect Gmail on Android. Automatic replies require trusted sender addresses and Google consent.</p><label>Trusted recruiter emails, comma separated<input id="jgSenders" placeholder="recruiter@example.com"></label><div class="actions flex"><button class="btn" id="jgConnect">Connect Gmail</button><button class="btn" id="jgCheck">Check inbox</button><button class="btn" id="jgEnable">Enable auto replies</button><button class="btn" id="jgDisable">Stop auto replies</button></div><p id="jgStatus" role="status">Gmail not checked.</p><div class="actions flex"><button class="btn" id="jgTalk">Start voice conversation</button><button class="btn" id="jgStop">Stop listening</button></div><p id="jgVoice" role="status">Voice idle · British English preferred</p>';
+ section.innerHTML='<h2>Gmail &amp; voice controls</h2><p class="intro">Connect Gmail on Android. Automatic replies require trusted sender addresses and Google consent.</p><label>Routine reply template<select id="jgTemplate"><option value="hr-general">HR general</option><option value="hr-follow-up">HR follow-up</option><option value="mini-ronit">Mini Ronit</option></select></label><label>Browse all HR templates<select id="jgLibrary"></select></label><textarea id="jgPreview" readonly aria-label="Template preview"></textarea><label>Trusted recruiter emails, comma separated<input id="jgSenders" placeholder="recruiter@example.com"></label><div class="actions flex"><button class="btn" id="jgConnect">Connect Gmail</button><button class="btn" id="jgCheck">Check inbox</button><button class="btn" id="jgEnable">Enable auto replies</button><button class="btn" id="jgDisable">Stop auto replies</button></div><p id="jgStatus" role="status">Gmail not checked.</p><div class="actions flex"><button class="btn" id="jgTalk">Start voice conversation</button><button class="btn" id="jgStop">Stop listening</button></div><p id="jgVoice" role="status">Voice idle · British English preferred</p>';
  panel.append(section);
  const el=id=>document.getElementById(id), report=t=>el('jgStatus').textContent=t;
  const native=()=>window.Capacitor?.Plugins?.JarvisGmail;
  const run=async(method,data={})=>{const plugin=native();if(!plugin)throw Error('Native Gmail is available in the Android APK.');return plugin[method](data);};
  el('jgConnect').onclick=async()=>{try{await run('connect');report('Google authorization completed.');}catch(e){report(e.message);}};
  el('jgCheck').onclick=async()=>{try{report((await run('check')).summary);}catch(e){report(e.message);}};
- el('jgEnable').onclick=async()=>{const senders=el('jgSenders').value.trim();if(!senders)return report('Enter trusted recruiter email addresses first.');if(!confirm('Enable automatic acknowledgments to these trusted senders?'))return;try{await run('configure',{senders,enabled:true});report('Automatic replies enabled. Android checks periodically.');}catch(e){report(e.message);}};
+ el('jgEnable').onclick=async()=>{const senders=el('jgSenders').value.trim();if(!senders)return report('Enter trusted recruiter email addresses first.');if(!confirm('Enable automatic acknowledgments to these trusted senders?'))return;try{await run('configure',{senders,enabled:true,template:el('jgTemplate').value});report('Automatic replies enabled. Android checks periodically.');}catch(e){report(e.message);}};
  el('jgDisable').onclick=async()=>{try{await run('configure',{senders:el('jgSenders').value,enabled:false});report('Automatic replies stopped.');}catch(e){report(e.message);}};
+ run('templates').then(d=>{
+   const select=el('jgLibrary'),items=d.items||{};
+   Object.keys(items).forEach(k=>select.add(new Option(k,k)));
+   const preview=()=>el('jgPreview').value=items[select.value]||'';
+   select.onchange=preview;preview();
+ }).catch(()=>{});
  run('status').then(d=>report((d.enabled?'Monitoring enabled. ':'Monitoring disabled. ')+d.last)).catch(()=>{});
  let rec=null,active=false,restart=false;
  const stop=()=>{active=false;restart=false;if(rec)rec.abort();el('jgVoice').textContent='Voice stopped.';};
