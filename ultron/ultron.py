@@ -5,7 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.request import Request, urlopen
 
 TOKEN=os.getenv("ULTRON_TOKEN","")
-PROVIDER=os.getenv("ULTRON_PROVIDER","gemini").lower()
+PROVIDER=os.getenv("ULTRON_PROVIDER","local").lower()
 MODEL=os.getenv("ULTRON_MODEL","local-model")
 LOCAL_URL=os.getenv("ULTRON_LOCAL_URL","http://127.0.0.1:8080/v1/chat/completions")
 SYSTEM=("You are Jarvis, a calm, precise, courteous personal assistant. "
@@ -46,7 +46,10 @@ class API(BaseHTTPRequestHandler):
     def reply(self,status,data):
         b=json.dumps(data).encode(); self.send_response(status)
         self.send_header("Content-Type","application/json")
-        self.send_header("Access-Control-Allow-Origin","https://pronit997-design.github.io")
+        origin=self.headers.get("Origin","")
+        allowed={"https://pronit997-design.github.io","https://localhost","capacitor://localhost"}
+        if origin in allowed: self.send_header("Access-Control-Allow-Origin",origin)
+        self.send_header("Vary","Origin")
         self.send_header("Access-Control-Allow-Headers","Content-Type, X-Jarvis-Token")
         self.send_header("Access-Control-Allow-Methods","GET, POST, OPTIONS")
         self.send_header("Cache-Control","no-store"); self.end_headers(); self.wfile.write(b)
