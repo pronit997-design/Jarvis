@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ultron engine: private loopback bridge for Android Termux + Termux:API."""
+"""Ultron engine: private loopback bridge for Android Termux + multi-provider AI."""
 import json, os, secrets, subprocess, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.request import Request, urlopen
@@ -19,27 +19,46 @@ def android(args, timeout=30):
         return {"ok":p.returncode==0,"output":p.stdout.strip(),"error":p.stderr.strip()[:400]}
     except Exception as e: return {"ok":False,"error":str(e)[:400]}
 
+def post_json(url, body, headers=None):
+    req=Request(url,data=json.dumps(body).encode(),
+                headers={**(headers or {}),"Content-Type":"application/json"},method="POST")
+    with urlopen(req,timeout=60) as response:
+        return json.loads(response.read())
+
 def ask(prompt):
-    if PROVIDER in ("openrouter","local"):
-        if PROVIDER=="openrouter":
+    messages=[{"role":"system","content":SYSTEM},{"role":"user","content":prompt}]
+    if PROVIDER=="anthropic":
+        key=os.getenv("ANTHROPIC_API_KEY","")
+        if not key: raise RuntimeError("ANTHROPIC_API_KEY is missing; add it privately to the Ultron bridge environment")
+        data=post_json("https://api.anthropic.com/v1/messages",
+            {"model":MODEL,"max_tokens":2048,"system":SYSTEM,
+             "messages":[{"role":"user","content":prompt}]},
+            {"x-api-key":key,"anthropic-version":"2023-06-01"})
+        return "".join(x.get("text","") for x in data.get("content",[]) if x.get("type")=="text")
+    if PROVIDER in ("openai","openrouter","local"):
+        if PROVIDER=="openai":
+            key=os.getenv("OPENAI_API_KEY","")
+            if not key: raise RuntimeError("OPENAI_API_KEY is missing; add it privately to the Ultron bridge environment")
+            url="https://api.openai.com/v1/chat/completions"
+            headers={"Authorization":"Bearer "+key}
+        elif PROVIDER=="openrouter":
             key=os.getenv("OPENROUTER_API_KEY","")
-            if not key: raise RuntimeError("OPENROUTER_API_KEY is missing")
+            if not key: raise RuntimeError("OPENROUTER_API_KEY is missing; add it privately to the Ultron bridge environment")
             url="https://openrouter.ai/api/v1/chat/completions"
             headers={"Authorization":"Bearer "+key}
         else:
             url=LOCAL_URL
             headers={}
-        body={"model":MODEL,"messages":[{"role":"system","content":SYSTEM},{"role":"user","content":prompt}]}
-    else:
+        data=post_json(url,{"model":MODEL,"messages":messages},headers)
+        return data["choices"][0]["message"]["content"]
+    if PROVIDER=="gemini":
         key=os.getenv("GEMINI_API_KEY","")
-        if not key: raise RuntimeError("GEMINI_API_KEY is missing")
-        url=f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent?key={key}"
-        body={"system_instruction":{"parts":[{"text":SYSTEM}]},"contents":[{"role":"user","parts":[{"text":prompt}]}]}
-        headers={}
-    req=Request(url,data=json.dumps(body).encode(),headers={**headers,"Content-Type":"application/json"},method="POST")
-    with urlopen(req,timeout=45) as r: data=json.loads(r.read())
-    if PROVIDER in ("openrouter","local"): return data["choices"][0]["message"]["content"]
-    return "".join(p.get("text","") for p in data["candidates"][0]["content"]["parts"])
+        if not key: raise RuntimeError("GEMINI_API_KEY is missing; add it privately to the Ultron bridge environment")
+        data=post_json(f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent?key={key}",
+            {"system_instruction":{"parts":[{"text":SYSTEM}]},
+             "contents":[{"role":"user","parts":[{"text":prompt}]}]})
+        return "".join(p.get("text","") for p in data["candidates"][0]["content"]["parts"])
+    raise RuntimeError("Unsupported ULTRON_PROVIDER. Choose anthropic, openai, gemini, openrouter, or local.")
 
 class API(BaseHTTPRequestHandler):
     def log_message(self,*a): pass
@@ -58,7 +77,7 @@ class API(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path!="/v1/status": return self.reply(404,{"ok":False,"error":"Not found"})
         if not self.auth(): return self.reply(401,{"ok":False,"error":"Unauthorized"})
-        self.reply(200,{"ok":True,"engine":"Ultron","version":"0.1.0","provider":PROVIDER})
+        self.reply(200,{"ok":True,"engine":"Ultron","version":"0.2.0","provider":PROVIDER,"model":MODEL})
     def do_POST(self):
         if not self.auth(): return self.reply(401,{"ok":False,"error":"Unauthorized"})
         try:
