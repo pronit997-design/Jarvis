@@ -1,0 +1,33 @@
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const KEY='jarvis-ultron-config-v1',MEM='jarvis-memory-v1',CHAT='jarvis-conversation-v1';
+let config={url:'http://127.0.0.1:8765',token:''},history=[],recognition=null;
+try{config={...config,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
+try{history=JSON.parse(localStorage.getItem(CHAT)||'[]').slice(-40);}catch(_){history=[];}
+$('ultronUrl').value=config.url;$('ultronToken').value=config.token;
+$('jarvisMemory').value=localStorage.getItem(MEM)||'';
+const status=t=>$('jarvisStatus').textContent=t;
+const setState=(t,ok)=>{const e=$('ultronState');e.textContent=t;e.classList.toggle('sent',!!ok);};
+function render(){const box=$('jarvisChat');box.replaceChildren();if(!history.length){const p=document.createElement('p');p.className='intro';p.textContent='Your conversation is stored on this device.';box.append(p);}
+ history.forEach(m=>{const b=document.createElement('div');b.className='chat-bubble '+(m.role==='user'?'user':'jarvis');const meta=document.createElement('div');meta.className='chat-meta';meta.textContent=m.role==='user'?'YOU':'JARVIS';const body=document.createElement('div');body.textContent=m.content;b.append(meta,body);box.append(b);});box.scrollTop=box.scrollHeight;}
+function saveChat(){localStorage.setItem(CHAT,JSON.stringify(history.slice(-40)));render();}
+function endpoint(path){return config.url.replace(/\/$/,'')+path;}
+async function request(path,body){const opts={method:body?'POST':'GET',headers:{'X-Jarvis-Token':config.token}};if(body){opts.headers['Content-Type']='application/json';opts.body=JSON.stringify(body);}const res=await fetch(endpoint(path),opts);const data=await res.json();if(!res.ok||data.ok===false)throw Error(data.error||'Ultron request failed ('+res.status+')');return data;}
+$('saveUltron').onclick=()=>{config={url:$('ultronUrl').value.trim().replace(/\/$/,''),token:$('ultronToken').value.trim()};if(!/^https?:\/\//.test(config.url)||!config.token){status('Enter a valid bridge address and private token.');return;}localStorage.setItem(KEY,JSON.stringify(config));status('Bridge settings saved on this device.');};
+$('testUltron').onclick=async()=>{try{config={url:$('ultronUrl').value.trim().replace(/\/$/,''),token:$('ultronToken').value.trim()};const d=await request('/v1/status');setState('Ultron connected · '+d.provider,true);status('Bridge connection confirmed.');}catch(e){setState('Bridge unavailable',false);status(e.message+' Start the Termux bridge and check its token.');}};
+$('jarvisMemory').onchange=()=>{localStorage.setItem(MEM,$('jarvisMemory').value);status('Memory saved on this device.');};
+$('clearJarvisChat').onclick=()=>{if(!confirm('Clear the conversation saved on this device?'))return;history=[];saveChat();status('Conversation cleared.');};
+$('jarvisChatForm').onsubmit=async e=>{e.preventDefault();const prompt=$('jarvisPrompt').value.trim();if(!prompt)return;if(!config.token){status('Set your Ultron bridge token and test the connection first.');return;}
+ $('jarvisPrompt').value='';history.push({role:'user',content:prompt});saveChat();$('jarvisChatForm').querySelector('button[type=submit]').disabled=true;setState('Thinking…',false);$('miniRonitFace').classList.add('mini-speaking');status('Sending to your local Ultron model…');
+ try{const memory=$('jarvisMemory').value.trim();const context=(memory?'\n\nUser-approved memory:\n'+memory:'')+'\n\nRecent conversation:\n'+history.slice(-12,-1).map(x=>x.role+': '+x.content).join('\n');const d=await request('/v1/ask',{text:context+'\n\nUser: '+prompt});history.push({role:'assistant',content:d.reply||'The model returned an empty response.'});saveChat();setState('Ultron connected',true);status('Reply received from Ultron.');}
+ catch(err){history.push({role:'assistant',content:'I could not reach Ultron: '+err.message+'\nCheck that the Termux server is running, the token matches, and Android permits the local connection.'});saveChat();setState('Bridge unavailable',false);status('No AI response was generated. '+err.message);}
+ finally{$('jarvisChatForm').querySelector('button[type=submit]').disabled=false;$('miniRonitFace').classList.remove('mini-speaking');}};
+$('jarvisStop').onclick=()=>{recognition?.abort();if('speechSynthesis'in window)speechSynthesis.cancel();status('Voice stopped.');};
+$('jarvisMic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){status('Speech recognition is not available in this WebView. Use the keyboard microphone or type.');return;}try{recognition=new SR();recognition.lang='en-IN';recognition.continuous=false;recognition.interimResults=false;status('Listening…');recognition.onresult=e=>{$('jarvisPrompt').value=e.results[0][0].transcript;};recognition.onerror=()=>status('Microphone unavailable or permission denied.');recognition.onend=()=>{recognition=null;};recognition.start();}catch(err){status(err.message);}};
+const dbOpen=()=>new Promise((resolve,reject)=>{const q=indexedDB.open('JarvisPrivateMedia',1);q.onupgradeneeded=()=>q.result.createObjectStore('avatar');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});
+async function avatarSave(blob){const db=await dbOpen();await new Promise((resolve,reject)=>{const tx=db.transaction('avatar','readwrite');tx.objectStore('avatar').put(blob,'mini-ronit');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}
+async function avatarLoad(){try{const db=await dbOpen();const blob=await new Promise((resolve,reject)=>{const q=db.transaction('avatar').objectStore('avatar').get('mini-ronit');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});db.close();if(blob){const img=$('miniRonitFace');img.src=URL.createObjectURL(blob);img.classList.remove('off');$('publicPet')?.classList.add('off');}}catch(_){}}
+$('miniPhoto').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){status('Choose an image file.');return;}if(file.size>8*1024*1024){status('Choose an image smaller than 8 MB.');return;}try{await avatarSave(file);await avatarLoad();status('Mini Ronit photo saved privately on this device.');}catch(err){status('Could not save photo: '+err.message);}};
+$('removeMiniPhoto').onclick=async()=>{try{const db=await dbOpen();await new Promise(resolve=>{const tx=db.transaction('avatar','readwrite');tx.objectStore('avatar').delete('mini-ronit');tx.oncomplete=resolve;});db.close();$('miniRonitFace').classList.add('off');$('miniRonitFace').removeAttribute('src');$('publicPet')?.classList.remove('off');status('Mini Ronit photo removed from this device.');}catch(e){status('Could not remove avatar.');}};
+avatarLoad();render();if(config.token)setState('Bridge configured · not tested',false);
+})();
