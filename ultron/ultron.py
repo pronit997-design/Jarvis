@@ -5,10 +5,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.request import Request, urlopen
 
 TOKEN=os.getenv("ULTRON_TOKEN","")
-PROVIDER=os.getenv("ULTRON_PROVIDER","local").lower()
-MODEL=os.getenv("ULTRON_MODEL","local-model")
+PROVIDER=os.getenv("ULTRON_PROVIDER","anthropic").lower()
+DEFAULT_MODELS={"anthropic":"claude-sonnet-4-5","openai":"gpt-4.1-mini","gemini":"gemini-2.5-flash","openrouter":"openai/gpt-4.1-mini","local":"local-model"}
+MODEL=os.getenv("ULTRON_MODEL",DEFAULT_MODELS.get(PROVIDER,"local-model"))
 LOCAL_URL=os.getenv("ULTRON_LOCAL_URL","http://127.0.0.1:8080/v1/chat/completions")
-PROVIDER_ORDER=[p.strip().lower() for p in os.getenv("ULTRON_PROVIDER_ORDER","anthropic,openai,gemini,openrouter,local").split(",") if p.strip()]
+PROVIDER_ORDER=[p.strip().lower() for p in os.getenv("ULTRON_PROVIDER_ORDER","anthropic,openai,gemini,openrouter,local").split(",") if p.strip() and p.strip().lower() in DEFAULT_MODELS]
+if PROVIDER not in DEFAULT_MODELS: raise RuntimeError("ULTRON_PROVIDER must be anthropic, openai, gemini, openrouter, or local")
 SYSTEM=("You are Jarvis, a calm, precise, courteous personal assistant. "
        "Speak naturally and concisely with a composed, lightly witty tone. "
        "Never claim an action succeeded unless a tool confirms it. "
@@ -25,9 +27,7 @@ def post_json(url, body, headers=None):
     with urlopen(req,timeout=60) as response: return json.loads(response.read())
 
 def call_provider(provider,prompt):
-    model=os.getenv("ULTRON_MODEL_"+provider.upper(),MODEL if provider==PROVIDER else {
-        "anthropic":"claude-sonnet-4-5","openai":"gpt-4.1-mini","gemini":"gemini-2.5-flash",
-        "openrouter":"openai/gpt-4.1-mini","local":"local-model"}.get(provider,""))
+    model=os.getenv("ULTRON_MODEL_"+provider.upper(),MODEL if provider==PROVIDER else DEFAULT_MODELS.get(provider,""))
     messages=[{"role":"system","content":SYSTEM},{"role":"user","content":prompt}]
     if provider=="anthropic":
         key=os.getenv("ANTHROPIC_API_KEY","")
@@ -79,7 +79,7 @@ class API(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path!="/v1/status": return self.reply(404,{"ok":False,"error":"Not found"})
         if not self.auth(): return self.reply(401,{"ok":False,"error":"Unauthorized"})
-        self.reply(200,{"ok":True,"engine":"Ultron","version":"0.3.0","provider":PROVIDER,"failover_order":PROVIDER_ORDER})
+        self.reply(200,{"ok":True,"engine":"Ultron","version":"0.4.0","provider":PROVIDER,"failover_order":[PROVIDER]+[p for p in PROVIDER_ORDER if p!=PROVIDER]})
     def do_POST(self):
         if not self.auth(): return self.reply(401,{"ok":False,"error":"Unauthorized"})
         try:
