@@ -40,10 +40,55 @@ const VOICE_KEY='jarvis-voice-settings-v1';let voiceSettings={auto:true,voice:''
 function voiceStatus(t){const e=$('jarvisVoiceStatus');if(e)e.textContent=t;}
 function saveVoiceSettings(){voiceSettings={auto:!!$('jarvisAutoSpeak')?.checked,voice:$('jarvisVoice')?.value||'',rate:Number($('jarvisRate')?.value||.88)};localStorage.setItem(VOICE_KEY,JSON.stringify(voiceSettings));}
 function populateVoices(){const select=$('jarvisVoice');if(!select||!('speechSynthesis'in window))return;const previous=voiceSettings.voice||select.value;const voices=speechSynthesis.getVoices();const english=voices.filter(v=>/^en(-|_)/i.test(v.lang));const others=voices.filter(v=>!/^en(-|_)/i.test(v.lang));const preferred=english.filter(v=>/en-GB|en_GB/i.test(v.lang)&&/daniel|george|ryan|oliver|arthur|male/i.test(v.name));const ordered=[...preferred,...english.filter(v=>!preferred.includes(v)),...others];select.replaceChildren(new Option('Auto · best available voice',''));ordered.forEach(v=>select.add(new Option(v.name+' ('+v.lang+')',v.name)));const fallback=preferred[0]?.name||english.find(v=>/en-GB|en_GB/i.test(v.lang))?.name||'';select.value=[...select.options].some(o=>o.value===previous)?previous:fallback;voiceSettings.voice=select.value;}
-async function speakText(text){const clean=String(text||'').trim().slice(0,1800);if(!clean)return false;const rate=Number($('jarvisRate')?.value||voiceSettings.rate||.88);if(config.token){try{const d=await request('/v1/speak',{text:clean,rate,pitch:.82});if(d.ok){voiceStatus('Speaking through Android text-to-speech.');return true;}throw Error(d.error||'Android TTS failed');}catch(e){voiceStatus('Android TTS unavailable; trying browser voice. '+e.message);}}
- if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window)){voiceStatus('No speech output engine is available on this device.');return false;}return new Promise(resolve=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(clean);u.lang='en-IN';u.rate=rate;u.pitch=.82;const selected=$('jarvisVoice')?.value;if(selected){const v=speechSynthesis.getVoices().find(x=>x.name===selected);if(v)u.voice=v;}u.onend=()=>{voiceStatus('Speech finished.');resolve(true);};u.onerror=e=>{voiceStatus('Browser speech failed: '+(e.error||'unknown error'));resolve(false);};speechSynthesis.speak(u);voiceStatus('Speaking with browser voice: '+(u.voice?.name||'system default')+'.');}catch(e){voiceStatus('Speech failed: '+e.message);resolve(false);}});}
+async function speakText(text){const clean=String(text||'').trim().slice(0,1800);if(!clean)return false;const rate=Number($('jarvisRate')?.value||voiceSettings.rate||.88);if(config.token && !('speechSynthesis' in window)){try{const d=await request('/v1/speak',{text:clean,rate,pitch:.82});if(d.ok){voiceStatus('Speaking through Android text-to-speech.');return true;}throw Error(d.error||'Android TTS failed');}catch(e){voiceStatus('Android TTS unavailable; trying browser voice. '+e.message);}}
+ if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window)){voiceStatus('No speech output engine is available on this device.');return false;}return new Promise(resolve=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(clean);u.lang='en-GB';u.rate=rate;u.pitch=.9;const british=speechSynthesis.getVoices().filter(v=>/^en[-_]GB/i.test(v.lang));if(british.length)u.voice=british.find(v=>/Daniel|George|Ryan|Oliver|Arthur|Male/i.test(v.name))||british[0];const selected=$('jarvisVoice')?.value;if(selected){const v=speechSynthesis.getVoices().find(x=>x.name===selected);if(v)u.voice=v;}u.onend=()=>{voiceStatus('Speech finished.');resolve(true);};u.onerror=e=>{voiceStatus('Browser speech failed: '+(e.error||'unknown error'));resolve(false);};speechSynthesis.speak(u);voiceStatus('Speaking with browser voice: '+(u.voice?.name||'system default')+'.');}catch(e){voiceStatus('Speech failed: '+e.message);resolve(false);}});}
 $('jarvisAutoSpeak').checked=voiceSettings.auto;$('jarvisRate').value=String(voiceSettings.rate);if('speechSynthesis'in window){populateVoices();speechSynthesis.onvoiceschanged=populateVoices;}
 $('jarvisVoice').value=voiceSettings.voice;$('jarvisAutoSpeak').onchange=saveVoiceSettings;$('jarvisVoice').onchange=saveVoiceSettings;$('jarvisRate').oninput=saveVoiceSettings;
 $('jarvisTestVoice').onclick=()=>speakText('Hello Ronit. Jarvis voice module is ready. How may I assist you?');
 avatarLoad();render();if(config.token)setState('Bridge configured · not tested',false);
+})();
+
+// Native Gmail and interactive voice controls.
+(()=>{
+ const panel=document.getElementById('assistant'); if(!panel)return;
+ const section=document.createElement('div');section.className='section';
+ section.innerHTML='<h2>Gmail &amp; voice controls</h2><p class="intro">Connect Gmail on Android. Automatic replies require trusted sender addresses and Google consent.</p><label>Trusted recruiter emails, comma separated<input id="jgSenders" placeholder="recruiter@example.com"></label><div class="actions flex"><button class="btn" id="jgConnect">Connect Gmail</button><button class="btn" id="jgCheck">Check inbox</button><button class="btn" id="jgEnable">Enable auto replies</button><button class="btn" id="jgDisable">Stop auto replies</button></div><p id="jgStatus" role="status">Gmail not checked.</p><div class="actions flex"><button class="btn" id="jgTalk">Start voice conversation</button><button class="btn" id="jgStop">Stop listening</button></div><p id="jgVoice" role="status">Voice idle · British English preferred</p>';
+ panel.append(section);
+ const el=id=>document.getElementById(id), report=t=>el('jgStatus').textContent=t;
+ const native=()=>window.Capacitor?.Plugins?.JarvisGmail;
+ const run=async(method,data={})=>{const plugin=native();if(!plugin)throw Error('Native Gmail is available in the Android APK.');return plugin[method](data);};
+ el('jgConnect').onclick=async()=>{try{await run('connect');report('Google authorization completed.');}catch(e){report(e.message);}};
+ el('jgCheck').onclick=async()=>{try{report((await run('check')).summary);}catch(e){report(e.message);}};
+ el('jgEnable').onclick=async()=>{const senders=el('jgSenders').value.trim();if(!senders)return report('Enter trusted recruiter email addresses first.');if(!confirm('Enable automatic acknowledgments to these trusted senders?'))return;try{await run('configure',{senders,enabled:true});report('Automatic replies enabled. Android checks periodically.');}catch(e){report(e.message);}};
+ el('jgDisable').onclick=async()=>{try{await run('configure',{senders:el('jgSenders').value,enabled:false});report('Automatic replies stopped.');}catch(e){report(e.message);}};
+ run('status').then(d=>report((d.enabled?'Monitoring enabled. ':'Monitoring disabled. ')+d.last)).catch(()=>{});
+ let rec=null,active=false,restart=false;
+ const stop=()=>{active=false;restart=false;if(rec)rec.abort();el('jgVoice').textContent='Voice stopped.';};
+ const listen=()=>{
+   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+   if(!SR){el('jgVoice').textContent='Speech recognition unavailable on this device.';active=false;return;}
+   if(!active)return;
+   rec=new SR();rec.lang='en-GB';rec.continuous=false;rec.interimResults=false;
+   rec.onstart=()=>el('jgVoice').textContent='● Listening…';
+   rec.onerror=e=>{active=false;restart=false;el('jgVoice').textContent='Voice unavailable: '+e.error;};
+   rec.onresult=async e=>{
+     const t=String(e.results[0][0].transcript||'').trim();restart=false;
+     if(/^(jarvis )?(stop listening|stop voice|goodbye)$/i.test(t)){stop();return;}
+     el('jgVoice').textContent='Heard: '+t;
+     if(/^(jarvis )?(check|read) (my )?(gmail|inbox)$/i.test(t)){
+       try{report((await run('check')).summary);}catch(err){report(err.message);}
+       restart=active; if(restart)setTimeout(listen,800);return;
+     }
+     const input=el('jarvisPrompt'),form=el('jarvisChatForm');
+     if(input&&form){input.value=t;form.requestSubmit();}
+     // Wait for the chat request and speech output before listening again.
+     const resume=()=>{if(!active)return;const busy=form?.querySelector('button[type=submit]')?.disabled;
+       if(busy||window.speechSynthesis?.speaking){setTimeout(resume,600);return;}listen();};
+     setTimeout(resume,1000);
+   };
+   rec.onend=()=>{rec=null;};
+   try{rec.start();}catch(e){active=false;el('jgVoice').textContent=e.message;}
+ };
+ el('jgTalk').onclick=()=>{if(active)return;active=true;listen();};
+ el('jgStop').onclick=stop;
 })();
