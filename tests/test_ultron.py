@@ -44,6 +44,21 @@ class UltronApiTests(unittest.TestCase):
         self.assertEqual(args[1]['model'],'claude-sonnet-4-5')
         self.assertEqual(args[2]['x-api-key'],'test-key')
 
+    def test_provider_failover_uses_next_configured_provider(self):
+        calls=[]
+        def fake(provider,prompt):
+            calls.append(provider)
+            if provider=='anthropic': raise RuntimeError('quota exceeded')
+            return 'OpenAI reply'
+        with patch.object(engine,'PROVIDER','anthropic'), patch.object(engine,'PROVIDER_ORDER',['anthropic','openai','gemini','openrouter','local']), patch.object(engine,'call_provider',side_effect=fake):
+            self.assertEqual(engine.ask('Hello'),'OpenAI reply')
+        self.assertEqual(calls,['anthropic','openai'])
+
+    def test_provider_failover_reports_all_provider_failures(self):
+        with patch.object(engine,'PROVIDER','anthropic'), patch.object(engine,'PROVIDER_ORDER',['anthropic','openai']), patch.object(engine,'call_provider',side_effect=RuntimeError('quota')):
+            with self.assertRaisesRegex(RuntimeError,'All configured AI providers failed'):
+                engine.ask('Hello')
+
     def test_rejects_empty_prompt(self):
         code,_=self.call('POST','/v1/ask',{'text':' '}); self.assertEqual(code,400)
     def test_speech_to_text_calls_termux_api(self):
