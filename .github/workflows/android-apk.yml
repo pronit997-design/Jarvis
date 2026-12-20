@@ -13,7 +13,6 @@ on:
       - 'icon-192.png'
       - 'icon-512.png'
       - 'jarvis-logo.svg'
-      - 'jarvis-logo.svg'
       - 'package.json'
       - 'package-lock.json'
       - 'capacitor.config.json'
@@ -45,6 +44,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
       - name: Prepare web assets
         run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
           mkdir -p www
           cp index.html assistant.js manifest.webmanifest sw.js jarvis-logo.svg www/
           convert jarvis-logo.svg -resize 192x192 icon-192.png
