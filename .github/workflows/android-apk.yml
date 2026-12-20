@@ -39,6 +39,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Cache Gradle dependencies
+        uses: gradle/actions/setup-gradle@v4
       - name: Prepare web assets
         run: |
           mkdir -p www
@@ -69,7 +71,13 @@ jobs:
         run: npx cap sync android
       - name: Build debug APK
         working-directory: android
-        run: ./gradlew assembleDebug
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew assembleDebug && exit 0
+            echo "Gradle build attempt $attempt failed; retrying after dependency rate-limit cooldown."
+            sleep 30
+          done
+          exit 1
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
