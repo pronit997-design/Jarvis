@@ -371,7 +371,7 @@ if(!connected){
  if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname!=='script.google.com')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 petPose('idle');action('getDashboard',undefined,'');
-const globalMic=$('globalJarvisMic');if(globalMic)globalMic.onclick=()=>{document.querySelector('[data-panel="assistant"]')?.click();setTimeout(()=>$('jarvisMic')?.click(),180);};
+const globalMic=document.getElementById('globalJarvisMic');if(globalMic)globalMic.addEventListener('click',()=>{document.querySelector('[data-panel="assistant"]')?.click();const mic=document.getElementById('jarvisMic');const status=document.getElementById('jarvisStatus');if(status)status.textContent='Opening microphone…';setTimeout(()=>{if(mic)mic.click();else if(status)status.textContent='Jarvis microphone control could not be loaded. Reload the app.';},350);});
 })();
 </script>
 
