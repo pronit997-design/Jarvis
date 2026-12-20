@@ -3,10 +3,11 @@ name: Build Jarvis Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, jarvis-native-gmail-voice]
     paths:
       - 'index.html'
       - 'assistant.js'
+      - 'native/**'
       - 'ultron/**'
       - 'tests/**'
       - 'manifest.webmanifest'
@@ -61,6 +62,8 @@ jobs:
           python -m unittest discover -s tests -v
       - name: Generate Android project
         run: npx cap add android
+      - name: Install native Gmail integration
+        run: python native/install.py
       - name: Apply Jarvis launcher icon
         run: |
           # Android launcher icons are native resources; copying the SVG into www/ does not change them.
