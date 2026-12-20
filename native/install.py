@@ -6,7 +6,7 @@ root = Path("android/app")
 src = root / "src/main"
 java = src / "java/com/pronit/jarvis"
 java.mkdir(parents=True, exist_ok=True)
-for name in ("JarvisGmail.java", "GmailConsent.java"):
+for name in ("JarvisGmail.java", "GmailConsent.java", "JarvisVoice.java"):
     shutil.copy(Path("native/android") / name, java / name)
 (java / "MainActivity.java").write_text("""package com.pronit.jarvis;
 import android.os.Bundle;
@@ -14,6 +14,7 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override public void onCreate(Bundle state) {
         registerPlugin(JarvisGmail.class);
+        registerPlugin(JarvisVoice.class);
         super.onCreate(state);
     }
 }
